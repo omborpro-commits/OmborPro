@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OmborPro — Tizim Taqdimoti</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --green:#1D9E75;--green-light:#E1F5EE;--green-dark:#085041;
+    --blue:#185FA5;--blue-light:#E6F1FB;
+    --amber:#BA7517;--amber-light:#FAEEDA;
+    --purple:#534AB7;--purple-light:#EEEDFE;
+    --teal:#0F6E56;--teal-light:#E1F5EE;
+    --gray:#444;--gray-light:#F5F5F3;
+    --white:#fff;--border:#E0E0DA;
+  }
+  html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;background:#0f0f0f;color:#fff}
+
+  /* ── Slide container ── */
+  .deck{width:100%;height:100%;position:relative}
+  .slide{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    justify-content:center;align-items:center;padding:40px;
+    opacity:0;pointer-events:none;transition:opacity .35s ease;
+    background:#fff;color:#1a1a1a;
+  }
+  .slide.active{opacity:1;pointer-events:all}
+
+  /* ── Navigation ── */
+  .nav{
+    position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:12px;z-index:100;
+    background:rgba(20,20,20,.85);backdrop-filter:blur(8px);
+    border-radius:50px;padding:8px 16px;border:1px solid rgba(255,255,255,.1)
+  }
+  .nav button{
+    background:none;border:none;color:#fff;font-size:18px;cursor:pointer;
+    width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;transition:background .15s
+  }
+  .nav button:hover{background:rgba(255,255,255,.15)}
+  .nav .counter{font-size:13px;color:rgba(255,255,255,.7);min-width:50px;text-align:center}
+  .nav .dots{display:flex;gap:5px;align-items:center}
+  .nav .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .2s}
+  .nav .dot.on{background:#fff;width:18px;border-radius:3px}
+
+  /* ── Progress bar ── */
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--green);transition:width .35s ease;z-index:200}
+
+  /* ────────────────────────────────
+     SLIDE STYLES
+  ──────────────────────────────── */
+
+  /* TITLE */
+  .s-title{background:linear-gradient(135deg,#0a2a1f 0%,#0d3d2e 50%,#0a2a1f 100%);color:#fff}
+  .s-title .logo{
+    width:80px;height:80px;border-radius:20px;background:var(--green);
+    display:flex;align-items:center;justify-content:center;
+    font-size:40px;margin-bottom:24px;box-shadow:0 8px 32px rgba(29,158,117,.4)
+  }
+  .s-title h1{font-size:52px;font-weight:700;letter-spacing:-1px;margin-bottom:8px}
+  .s-title h1 span{color:var(--green)}
+  .s-title p{font-size:20px;color:rgba(255,255,255,.6);margin-bottom:32px}
+  .pills{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+    border-radius:30px;padding:6px 16px;font-size:13px;color:rgba(255,255,255,.8)}
+
+  /* SECTION HEADER */
+  .sec-tag{
+    font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--green);margin-bottom:12px
+  }
+  .slide-title{font-size:36px;font-weight:700;color:#111;margin-bottom:8px;letter-spacing:-.5px}
+  .slide-sub{font-size:17px;color:#666;margin-bottom:32px}
+
+  /* CARDS */
+  .cards{display:grid;gap:16px;width:100%;max-width:900px}
+  .cards-2{grid-template-columns:1fr 1fr}
+  .cards-3{grid-template-columns:1fr 1fr 1fr}
+  .cards-4{grid-template-columns:1fr 1fr 1fr 1fr}
+  .card{
+    background:#fff;border:1.5px solid var(--border);border-radius:16px;
+    padding:20px 24px;transition:transform .15s
+  }
+  .card:hover{transform:translateY(-2px)}
+  .card .icon{
+    width:40px;height:40px;border-radius:10px;display:flex;align-items:center;
+    justify-content:center;font-size:20px;margin-bottom:12px
+  }
+  .card h3{font-size:15px;font-weight:600;color:#111;margin-bottom:6px}
+  .card p{font-size:13px;color:#666;line-height:1.6}
+  .card ul{list-style:none;margin-top:8px}
+  .card ul li{font-size:13px;color:#555;padding:3px 0;display:flex;gap:8px;line-height:1.5}
+  .card ul li::before{content:"→";color:var(--green);flex-shrink:0;font-weight:600}
+
+  /* ROLE SLIDE */
+  .roles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:900px;width:100%}
+  .role-card{
+    border:1.5px solid var(--border);border-radius:14px;padding:18px 16px;text-align:center;
+    background:#fff;
+  }
+  .role-card .icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;
+    justify-content:center;font-size:24px;margin:0 auto 10px}
+  .role-card h3{font-size:14px;font-weight:600;color:#111}
+  .role-card p{font-size:12px;color:#888;margin-top:4px}
+
+  /* FLOW */
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+    max-width:860px;width:100%;margin-bottom:28px}
+  .flow-step{
+    background:var(--green-light);border:1.5px solid #9FE1CB;border-radius:10px;
+    padding:10px 18px;font-size:13px;font-weight:600;color:var(--teal);text-align:center
+  }
+  .flow-arrow{color:#9FE1CB;font-size:22px;font-weight:700}
+
+  /* STATS */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:800px;width:100%;margin-bottom:28px}
+  .stat{background:var(--gray-light);border-radius:14px;padding:20px;text-align:center}
+  .stat .n{font-size:40px;font-weight:700;color:var(--green)}
+  .stat .l{font-size:13px;color:#888;margin-top:4px}
+
+  /* HIGHLIGHT */
+  .highlight{
+    border-left:4px solid var(--green);background:var(--green-light);
+    border-radius:0 12px 12px 0;padding:16px 20px;width:100%;max-width:700px;
+    margin-bottom:14px
+  }
+  .highlight h3{font-size:15px;font-weight:600;color:var(--green-dark);margin-bottom:4px}
+  .highlight p{font-size:13px;color:#2a5a4a;line-height:1.6}
+
+  /* BIG FEATURE */
+  .big-feature{
+    display:flex;gap:32px;align-items:center;max-width:860px;width:100%
+  }
+  .big-feature .left{flex:1;min-width:0}
+  .big-feature .right{flex:1;min-width:0}
+  .feature-icon{
+    width:72px;height:72px;border-radius:18px;display:flex;align-items:center;
+    justify-content:center;font-size:36px;margin-bottom:16px
+  }
+  .big-feature h2{font-size:28px;font-weight:700;color:#111;margin-bottom:10px;letter-spacing:-.3px}
+  .big-feature p{font-size:15px;color:#555;line-height:1.7;margin-bottom:16px}
+
+  /* TABLE SLIDE */
+  .feat-table{width:100%;max-width:820px;border-collapse:collapse}
+  .feat-table th{background:var(--green);color:#fff;padding:12px 16px;text-align:left;font-size:13px;font-weight:600}
+  .feat-table th:first-child{border-radius:10px 0 0 0}
+  .feat-table th:last-child{border-radius:0 10px 0 0}
+  .feat-table td{padding:11px 16px;font-size:13px;color:#444;border-bottom:1px solid var(--border)}
+  .feat-table tr:hover td{background:#f8faf8}
+  .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700}
+  .tag-green{background:var(--green-light);color:var(--teal)}
+  .tag-blue{background:var(--blue-light);color:var(--blue)}
+  .tag-amber{background:var(--amber-light);color:var(--amber)}
+  .tag-purple{background:var(--purple-light);color:var(--purple)}
+
+  /* END SLIDE */
+  .s-end{background:linear-gradient(135deg,#0a2a1f,#0d3d2e)}
+  .s-end h1{font-size:44px;font-weight:700;color:#fff;margin-bottom:12px}
+  .s-end p{font-size:18px;color:rgba(255,255,255,.6);margin-bottom:32px}
+  .contact-cards{display:flex;gap:16px}
+  .contact-card{
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+    border-radius:14px;padding:16px 24px;text-align:center;min-width:160px
+  }
+  .contact-card .label{font-size:11px;color:rgba(255,255,255,.5);margin-bottom:4px}
+  .contact-card .value{font-size:15px;font-weight:600;color:#fff}
+
+  /* keyboard hint */
+  .kbd-hint{position:fixed;top:20px;right:24px;font-size:12px;color:rgba(255,255,255,.4);z-index:100}
+
+  @media(max-width:700px){
+    .cards-2,.cards-3,.cards-4{grid-template-columns:1fr}
+    .roles{grid-template-columns:repeat(2,1fr)}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .big-feature{flex-direction:column}
+    .s-title h1{font-size:34px}
+    .flow{flex-direction:column}
+    .flow-arrow{transform:rotate(90deg)}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="prog"></div>
+<div class="kbd-hint">← → yoki Space</div>
+
+<div class="deck" id="deck">
+
+<!-- ══════════════════════════════════
+     SLIDE 1 — TITLE
+══════════════════════════════════ -->
+<div class="slide s-title active" id="s0">
+  <div class="logo">🏗️</div>
+  <h1>Ombor<span>Pro</span></h1>
+  <p>Ombor Boshqaruv Tizimi — v4.3</p>
+  <div class="pills">
+    <span class="pill">Node.js + PostgreSQL</span>
+    <span class="pill">8 rol / panel</span>
+    <span class="pill">Telegram bot</span>
+    <span class="pill">3 til</span>
+    <span class="pill">Ko'p tashkilot</span>
+    <span class="pill">Mobil ilova</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 2 — NIMA?
+══════════════════════════════════ -->
+<div class="slide" id="s1">
+  <div class="sec-tag">Tizim haqida</div>
+  <div class="slide-title">OmborPro nima?</div>
+  <div class="slide-sub">Qurilish kompaniyalari uchun to'liq raqamli ombor boshqaruvi</div>
+  <div class="cards cards-3" style="max-width:840px">
+    <div class="card">
+      <div class="icon" style="background:#E1F5EE">📦</div>
+      <h3>Tovar nazorati</h3>
+      <p>Kirim, chiqim, qoldiq — har bir tovar qayerda, qancha, qanday narxda ekanini real vaqtda bilasiz</p>
+    </div>
+    <div class="card">
+      <div class="icon" style="background:#E6F1FB">👥</div>
+      <h3>Ko'p foydalanuvchi</h3>
+      <p>Boshliq, snabjenec, skladchi, prorab, kassir — har biri faqat o'z ishini bajaradi, tizim nazorat qiladi</p>
+    </div>
+    <div class="card">
+      <div class="icon" style="background:#FAEEDA">📊</div>
+      <h3>Hisobot va tahlil</h3>
+      <p>Umumiy balans, qoldiqlar, debitor/kreditor, filtrlangan hisobotlar — barchasi bir joyda</p>
+    </div>
+  </div>
+  <div class="stats" style="margin-top:0">
+    <div class="stat"><div class="n">8</div><div class="l">Rol</div></div>
+    <div class="stat"><div class="n">25</div><div class="l">API modul</div></div>
+    <div class="stat"><div class="n">3</div><div class="l">Til</div></div>
+    <div class="stat"><div class="n">∞</div><div class="l">Tashkilot</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 3 — ROLLAR
+══════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="sec-tag">Foydalanuvchi rollari</div>
+  <div class="slide-title">Kim nima qila oladi?</div>
+  <div class="slide-sub">Har bir rol alohida panel va ruxsatlar bilan</div>
+  <div class="roles">
+    <div class="role-card">
+      <div class="icon" style="background:#E6F1FB">🏢</div>
+      <h3>Boshliq</h3>
+      <p>Faqat ko'rish — hech narsa o'zgartirolmaydi</p>
+    </div>
+    <div class="role-card">
+      <div class="icon" style="background:#E1F5EE">🚚</div>
+      <h3>Snabjenec</h3>
+      <p>Nakladnoy, zayavka, firma boshqaruvi</p>
+    </div>
+    <div class="role-card">
+      <div class="icon" style="background:#FAEEDA">📦</div>
+      <h3>Skladchi</h3>
+      <p>Kirim/chiqim, inventar, transfer</p>
+    </div>
+    <div class="role-card">
+      <div class="icon" style="background:#FCEBEB">👷</div>
+      <h3>Prorab</h3>
+      <p>Rasxotni tasdiqlash yoki rad etish</p>
+    </div>
+    <div class="role-card">
+      <div class="icon" style="background:#EEEDFE">💰</div>
+      <h3>Kassir</h3>
+      <p>Abyom to'lovlari, QR orqali</p>
+    </div>
+    <div class="role-card">
+      <div class="icon" style="background:#E1F5EE">✅</div>
+      <h3>Abyomchi</h3>
+      <p>Brigada ishi — token URL orqali kiradi</p>
+    </div>
+    <div class="role-card">
+      <div class="icon" style="background:#EAF3DE">🛒</div>
+      <h3>Sotuvchi</h3>
+      <p>Sotuv paneli va buyurtmalar</p>
+    </div>
+    <div class="role-card">
+      <div class="icon" style="background:#FAEEDA">🏭</div>
+      <h3>Postavshik</h3>
+      <p>Tizimga kirmaydi — maxsus URL orqali narx kiritadi</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 4 — BOSHLIQ
+══════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="sec-tag">Boshliq uchun</div>
+  <div class="slide-title">Boshliq paneli — real vaqt nazorat</div>
+  <div class="slide-sub">Hech qanday Excel shart emas — hamma narsa har doim yangi</div>
+  <div class="cards cards-2" style="max-width:760px;margin-bottom:20px">
+    <div class="card">
+      <div class="icon" style="background:#E6F1FB">📈</div>
+      <h3>Ko'ra oladigan narsalar</h3>
+      <ul>
+        <li>Umumiy kirim, chiqim, balans</li>
+        <li>Barcha nakladnoylar va holatlari</li>
+        <li>Qoldiqlar — mahsulot va obyekt bo'yicha</li>
+        <li>Xodimlar va ularning harakatlari</li>
+        <li>Debitor/Kreditor ro'yxati</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon" style="background:#E1F5EE">🔒</div>
+      <h3>Xavfsizlik kafolati</h3>
+      <ul>
+        <li>Faqat o'qish (read-only) rejimi</li>
+        <li>Hech narsa o'zgartirib bo'lmaydi</li>
+        <li>Ko'p obyekt bo'lsa — faqat o'zinikini ko'radi</li>
+        <li>Har bir amalni kim qilgani saqlanadi</li>
+        <li>URL token orqali qulay kirish</li>
+      </ul>
+    </div>
+  </div>
+  <div class="highlight">
+    <h3>Boshliq uchun eng muhim foyda</h3>
+    <p>Savolga javob real vaqtda: "Qancha tovar bor?", "Kim nima chiqargan?", "Shu oy balans qancha?" — barchasini telefon yoki kompyuterdan bir zumda ko'rish mumkin.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 5 — SNABJENEC OQIM
+══════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="sec-tag">Snabjenec uchun</div>
+  <div class="slide-title">Nakladnoy jarayoni — avtomatlashgan</div>
+  <div class="slide-sub">Qog'oz yo'q, xato yo'q, vaqt tejash</div>
+  <div class="flow">
+    <div class="flow-step">Zayavka<br>qabul qilish</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Nakladnoy<br>yaratish</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Postavshikka<br>URL yuborish</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Postavshik<br>narx kiritadi</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Skladchi<br>QR bilan qabul</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Jurnal<br>avtomatik</div>
+  </div>
+  <div class="cards cards-3" style="max-width:840px">
+    <div class="card">
+      <div class="icon" style="background:#E1F5EE">🔗</div>
+      <h3>Postavshik portali</h3>
+      <p>Postavshik tizimga ro'yxatdan o'tmasdan, faqat maxsus URL orqali narxlarni kiritib tasdiqlagani yetarli</p>
+    </div>
+    <div class="card">
+      <div class="icon" style="background:#E6F1FB">📷</div>
+      <h3>Rasm biriktirish</h3>
+      <p>Zayavkaga mahsulot rasmi qo'shiladi — brend, o'lcham, model noto'g'ri kelmaslik uchun</p>
+    </div>
+    <div class="card">
+      <div class="icon" style="background:#FAEEDA">📊</div>
+      <h3>Firmalar bazasi</h3>
+      <p>INN, telefon, telegram — barcha yetkazib beruvchilar bir joyda, nakladnoylarda avtomatik to'ldiriladi</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 6 — SKLADCHI
+══════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="sec-tag">Skladchi uchun</div>
+  <div class="slide-title">Ombor boshqaruvi — to'liq nazorat</div>
+  <div class="slide-sub">FIFO narx, mobil inventar, brigada tizimi</div>
+  <div class="cards cards-2" style="max-width:760px;margin-bottom:20px">
+    <div class="card">
+      <div class="icon" style="background:#FAEEDA">🧮</div>
+      <h3>FIFO narx hisoblash</h3>
+      <p>Tovar chiqarilganda narx avtomatik FIFO usulida hisoblanadi. Kirim narxi o'zgarganda barcha bog'liq chiqimlar qayta hisoblanadi.</p>
+    </div>
+    <div class="card">
+      <div class="icon" style="background:#E1F5EE">📱</div>
+      <h3>Mobil inventarizatsiya</h3>
+      <p>Telefon bilan omborni aylanib, barcha tovarlarni sanaydi. Maxsus link orqali ochiladi — alohida app shart emas.</p>
+    </div>
+    <div class="card">
+      <div class="icon" style="background:#E6F1FB">🏗️</div>
+      <h3>Brigada rasxot tizimi</h3>
+      <p>Har bir brigadaga tovar chiqariladi. Prorab tasdiqlaydi — shundan keyingina jurnalga tushadi. Ikki bosqichli nazorat.</p>
+    </div>
+    <div class="card">
+      <div class="icon" style="background:#EEEDFE">🔄</div>
+      <h3>Ombor transferi</h3>
+      <p>Bir ombordan boshqasiga tovar o'tkaziladi. FIFO narxi saqlanadi. Har ikki tomonda jurnal yozuvi avtomatik.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 7 — TELEGRAM BOT
+══════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="sec-tag">Telegram bot</div>
+  <div class="slide-title">Bot orqali ishlash</div>
+  <div class="slide-sub">Telefon — barcha asosiy amalni Telegram orqali bajarish mumkin</div>
+  <div class="big-feature">
+    <div class="left">
+      <div class="feature-icon" style="background:#E1F5EE">🤖</div>
+      <h2>OmborPro Telegram Bot</h2>
+      <p>Xodim har doim kompyuter yonida bo'lmaydi. Bot orqali istalgan joydan kirim/chiqim kiritish, hisobot olish, nakladnoy qabul qilish mumkin.</p>
+    </div>
+    <div class="right">
+      <div class="cards cards-2" style="margin-bottom:0">
+        <div class="card" style="margin-bottom:0">
+          <h3>Bot imkoniyatlari</h3>
+          <ul>
+            <li>Dashboard ko'rish</li>
+            <li>Qoldiq hisoboti</li>
+            <li>Kirim/Chiqim kiritish</li>
+            <li>Yangi firma qo'shish</li>
+            <li>Yangi mahsulot qo'shish</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <h3>QR orqali nakladnoy</h3>
+          <ul>
+            <li>Nakladnoy QR rasmini yuborish</li>
+            <li>Bot avtomatik o'qiydi</li>
+            <li>Tasdiqlash → jurnal</li>
+            <li>Bir nechta bot qo'shish mumkin</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 8 — XAVFSIZLIK
+══════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="sec-tag">Texnik afzalliklar</div>
+  <div class="slide-title">Xavfsizlik va arxitektura</div>
+  <div class="slide-sub">Enterprise darajadagi himoya, oddiy tizimlar bilan taqqoslaganda</div>
+  <table class="feat-table">
+    <thead>
+      <tr>
+        <th>Xususiyat</th>
+        <th>OmborPro</th>
+        <th>Oddiy Excel/1C</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Parol himoyasi</td>
+        <td><span class="tag tag-green">bcrypt shifrlash</span></td>
+        <td><span class="tag tag-amber">Ochiq matn</span></td>
+      </tr>
+      <tr>
+        <td>Foydalanuvchi boshqaruvi</td>
+        <td><span class="tag tag-green">RBAC — rol + obyekt</span></td>
+        <td><span class="tag tag-amber">Yo'q yoki oddiy</span></td>
+      </tr>
+      <tr>
+        <td>O'zgarishlar tarixi</td>
+        <td><span class="tag tag-green">Har bir amalni saqlaydi</span></td>
+        <td><span class="tag tag-amber">Yo'q</span></td>
+      </tr>
+      <tr>
+        <td>Ko'p tashkilot</td>
+        <td><span class="tag tag-green">Alohida schema har biri</span></td>
+        <td><span class="tag tag-amber">Yo'q</span></td>
+      </tr>
+      <tr>
+        <td>Mobil kirish</td>
+        <td><span class="tag tag-green">Web + App + Telegram</span></td>
+        <td><span class="tag tag-amber">Cheklangan</span></td>
+      </tr>
+      <tr>
+        <td>Real vaqt</td>
+        <td><span class="tag tag-green">Har doim yangi</span></td>
+        <td><span class="tag tag-amber">Fayl yuborish kerak</span></td>
+      </tr>
+      <tr>
+        <td>FIFO hisoblash</td>
+        <td><span class="tag tag-green">Avtomatik kaskad</span></td>
+        <td><span class="tag tag-amber">Qo'lda</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 9 — MULTI-TENANT
+══════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="sec-tag">Kengaytiruvchanlik</div>
+  <div class="slide-title">Ko'p tashkilotni qo'llab-quvvatlash</div>
+  <div class="slide-sub">Bitta server — cheksiz kompaniya</div>
+  <div class="big-feature">
+    <div class="left">
+      <div class="feature-icon" style="background:#EEEDFE">🏙️</div>
+      <h2>Multi-tenant SaaS</h2>
+      <p>Har bir tashkilot uchun PostgreSQL da alohida schema yaratiladi. Ma'lumotlar aralashib ketmaydi. Bitta server orqali ko'plab mijozlarga xizmat ko'rsatish mumkin.</p>
+      <div class="highlight" style="margin-top:16px">
+        <h3>Buning amaliy ma'nosi</h3>
+        <p>Kelajakda boshqa qurilish kompaniyalari ham shu tizimni ishlatishi mumkin — alohida server kerak emas, faqat yangi schema yaratiladi.</p>
+      </div>
+    </div>
+    <div class="right">
+      <div class="cards" style="grid-template-columns:1fr;gap:12px">
+        <div class="card">
+          <h3>📋 Tarif tizimi</h3>
+          <p>Trial, Pro, Pro+ tarif rejalari mavjud. Tashkilotlarga trial muddat belgilash mumkin.</p>
+        </div>
+        <div class="card">
+          <h3>🌍 Ko'p til</h3>
+          <p>Uzbekcha, Ruscha, Inglizcha — foydalanuvchi o'zi tanlaydi. i18next kutubxonasi.</p>
+        </div>
+        <div class="card">
+          <h3>📱 Mobil ilova</h3>
+          <p>Capacitor asosida qurilgan — Android APK yig'ish tayyor. Play Store ga chiqarish mumkin.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 10 — YAKUNIY
+══════════════════════════════════ -->
+<div class="slide s-end" id="s9">
+  <div class="logo" style="background:var(--green);width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:24px;box-shadow:0 8px 32px rgba(29,158,117,.4)">🏗️</div>
+  <h1>OmborPro 4.3</h1>
+  <p>Qurilish omborini raqamlashtirish uchun tayyor yechim</p>
+  <div style="display:flex;gap:24px;margin-bottom:32px;flex-wrap:wrap;justify-content:center">
+    <div style="text-align:center;color:rgba(255,255,255,.7);font-size:14px">
+      <div style="font-size:32px;font-weight:700;color:#1D9E75">8</div>Rol
+    </div>
+    <div style="text-align:center;color:rgba(255,255,255,.7);font-size:14px">
+      <div style="font-size:32px;font-weight:700;color:#1D9E75">25</div>API modul
+    </div>
+    <div style="text-align:center;color:rgba(255,255,255,.7);font-size:14px">
+      <div style="font-size:32px;font-weight:700;color:#1D9E75">6000+</div>Qator kod
+    </div>
+    <div style="text-align:center;color:rgba(255,255,255,.7);font-size:14px">
+      <div style="font-size:32px;font-weight:700;color:#1D9E75">3</div>Platforma
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+    <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 20px;font-size:14px;color:rgba(255,255,255,.85)">Web browser</div>
+    <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 20px;font-size:14px;color:rgba(255,255,255,.85)">Telegram bot</div>
+    <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 20px;font-size:14px;color:rgba(255,255,255,.85)">Android ilova</div>
+    <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 20px;font-size:14px;color:rgba(255,255,255,.85)">Ko'p tashkilot</div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- Navigation -->
+<div class="nav">
+  <button onclick="prev()" title="Oldingi">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter">1 / 10</span>
+  <button onclick="next()" title="Keyingi">&#8594;</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let cur = 0;
+
+function go(n) {
+  slides[cur].classList.remove('active');
+  cur = (n + total) % total;
+  slides[cur].classList.add('active');
+  document.getElementById('counter').textContent = (cur + 1) + ' / ' + total;
+  document.getElementById('prog').style.width = ((cur + 1) / total * 100) + '%';
+  renderDots();
+}
+
+function next() { go(cur + 1); }
+function prev() { go(cur - 1); }
+
+function renderDots() {
+  const el = document.getElementById('dots');
+  el.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === cur ? ' on' : '');
+    d.onclick = () => go(i);
+    el.appendChild(d);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+});
+
+// Touch swipe
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
+});
+
+renderDots();
+document.getElementById('prog').style.width = (1 / total * 100) + '%';
+</script>
+</body>
+</html>

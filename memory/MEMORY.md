@@ -1,0 +1,1 @@
+- [Parol migratsiyasi](parol-migratsiya.md) — bcrypt hashlash; deploy'dan keyin `node migrate-passwords.js` (yoki lazy migration)

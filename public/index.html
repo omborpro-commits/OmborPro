@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmborPro v4.2 — Boshqaruv Tizimi</title>
+    <link rel="icon" type="image/svg+xml" href="/Logo/OmborProLogo.svg">
+    <link rel="shortcut icon" href="/Logo/OmborProLogo.svg">
+    <meta name="description" content="OmborPro - Intellektual ombor boshqaruv tizimi. Pro va Pro+ tariflar.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@2.0.8/dist/lottie-player.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <datalist id="firms-list"></datalist>
+
+    <!-- LOADER -->
+    <div id="loader">
+        <div class="loader-logo" data-i18n="omborPro">OmborPro</div>
+        <div class="loader-sub">Pro+ v4.2 Tizim</div>
+        <div class="loader-bar-wrap"><div class="loader-bar-fill"></div></div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-page">
+        <div class="login-left">
+            <lottie-player
+                src="/Logo/animation-original.json"
+                background="transparent"
+                speed="1"
+                class="login-lottie"
+                loop
+                autoplay>
+            </lottie-player>
+        </div>
+        <div class="login-right">
+            <div class="login-card">
+                <div class="login-brand">
+                    <h1 data-i18n="omborPro">OmborPro</h1>
+                    <p data-i18n="boshqaruvTizimi">Boshqaruv Tizimi</p>
+                    <div class="login-tier-badge">v4.2 Pro+</div>
+                </div>
+                <div class="field-group">
+                    <div class="field-label" data-i18n="foydalanuvchiNomi">Foydalanuvchi nomi</div>
+                    <input class="field-input" id="login-user" type="text" autocomplete="off" placeholder="login kiriting">
+                </div>
+                <div class="field-group">
+                    <div class="field-label" data-i18n="parol">Parol</div>
+                    <input class="field-input" id="login-pass" type="password" placeholder="••••••">
+                </div>
+                <button class="login-btn" onclick="App.doLogin()" data-i18n="tizimgaKirish">TIZIMGA KIRISH</button>
+                <div class="login-error" id="login-error"></div>
+                <div class="login-divider"><span>yoki</span></div>
+                <button class="login-free-btn" onclick="TrialModal.open()">🆓 Bepul 14 kun sinab ko'rish</button>
+                <a href="/" class="login-home-link">← Bosh sahifaga qaytish</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRIAL MODAL -->
+    <div id="trial-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;padding:20px">
+        <div id="trial-modal" style="background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-lg);width:100%;max-width:440px;padding:32px;box-shadow:0 24px 60px rgba(0,0,0,0.6);max-height:90vh;overflow-y:auto">
+            <!-- Step 1: Ma'lumotlarni kiriting -->
+            <div id="trial-step-1">
+                <div style="font-size:22px;font-weight:800;color:var(--text);margin-bottom:4px;letter-spacing:-0.5px">Bepul 14 kun sinov</div>
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:24px">Karta kerak emas. 14 kun to'liq bepul.</div>
+
+                <div class="f-label">Ism-sharif <span style="color:var(--red)">*</span></div>
+                <input class="f-input" id="trial-name" type="text" placeholder="Alisher Karimov" autocomplete="name" style="margin-bottom:14px">
+
+                <div class="f-label">Telefon raqami <span style="color:var(--red)">*</span></div>
+                <input class="f-input" id="trial-phone" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" style="margin-bottom:14px">
+
+                <div class="f-label">Email <span style="color:var(--red)">*</span></div>
+                <input class="f-input" id="trial-email" type="email" placeholder="email@kompaniya.uz" autocomplete="email" style="margin-bottom:14px">
+
+                <div class="f-label" data-i18n="kompaniyaNomiIxtiyoriy">Kompaniya nomi <span style="color:var(--text-muted);font-size:11px">(ixtiyoriy)</span></div>
+                <input class="f-input" id="trial-company" type="text" placeholder="OOO XYZ Savdo" style="margin-bottom:18px">
+
+                <div id="trial-error" style="color:var(--red);font-size:13px;margin-bottom:12px;display:none;padding:10px;background:rgba(239,68,68,0.08);border-radius:8px;border:1px solid rgba(239,68,68,0.2)"></div>
+                <button class="btn btn-primary" id="trial-start-btn" onclick="TrialModal.start()" style="width:100%;padding:13px;font-size:15px">Hisob ochish →</button>
+                <button class="btn btn-outline" onclick="TrialModal.close()" style="width:100%;margin-top:8px;padding:12px">Bekor</button>
+                <div style="margin-top:14px;font-size:11px;color:var(--text-muted);text-align:center;line-height:1.6">
+                    Ma'lumotlaringiz faqat OmborPro xizmati uchun ishlatiladi va uchinchi shaxslarga berilmaydi.
+                </div>
+            </div>
+            <!-- Step 2: Credentials ko'rsatish -->
+            <div id="trial-step-2" style="display:none">
+                <div style="font-size:28px;text-align:center;margin-bottom:12px">🎉</div>
+                <div style="font-size:18px;font-weight:800;color:var(--text);text-align:center;margin-bottom:4px">Hisob tayyor!</div>
+                <div style="font-size:13px;color:var(--text-secondary);text-align:center;margin-bottom:24px">Ma'lumotlar emailingizga ham yuborildi</div>
+                <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.25);border-radius:12px;padding:20px;margin-bottom:16px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.1)">
+                        <span style="font-size:12px;color:var(--text-muted)">Login</span>
+                        <span id="trial-show-login" style="font-size:15px;font-weight:700;color:var(--text);font-family:monospace;letter-spacing:0.5px"></span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.1)">
+                        <span style="font-size:12px;color:var(--text-muted)">Parol</span>
+                        <span id="trial-show-pass" style="font-size:15px;font-weight:700;color:var(--text);font-family:monospace;letter-spacing:0.5px"></span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0">
+                        <span style="font-size:12px;color:var(--text-muted)">Amal qilish muddati</span>
+                        <span id="trial-show-expires" style="font-size:13px;font-weight:600;color:#f59e0b"></span>
+                    </div>
+                </div>
+                <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:8px;padding:12px;margin-bottom:20px;font-size:12px;color:#f59e0b;line-height:1.6">
+                    ⚠️ <strong>Muhim:</strong> Login va parolni saqlab oling! Keyingi kirishlarda kerak bo'ladi. Email orqali ham yuborildi.
+                </div>
+                <button class="btn btn-primary" onclick="TrialModal.loginNow()" style="width:100%;padding:13px;font-size:15px">Tizimga kirish →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OBYEKT DETAIL MODAL -->
+    <div id="obyekt-detail-overlay" class="obyekt-detail-overlay" style="display:none" onclick="if(event.target===this)Dashboard.closeObyekt()">
+        <div class="obyekt-detail-modal">
+            <div class="obyekt-detail-header">
+                <div class="obyekt-detail-title-wrap">
+                    <span class="obyekt-detail-ico" id="obyekt-detail-ico">🏢</span>
+                    <h3 id="obyekt-detail-title">Obyekt</h3>
+                </div>
+                <button class="obyekt-detail-close" onclick="Dashboard.closeObyekt()">✕</button>
+            </div>
+            <div id="obyekt-detail-body"></div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard-page" style="display:none">
+
+        <!-- SIDEBAR -->
+        <nav class="sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo"><img src="/Logo/OmborProLogo.svg" alt="OmborPro"></div>
+                <div class="sidebar-brand-text">
+                    <h2 data-i18n="omborPro">OmborPro</h2>
+                    <div class="version">Pro+ v4.2</div>
+                </div>
+                <button class="sidebar-pin" id="sidebar-pin-btn" onclick="App.toggleSidebarPin()" title="Menyuni qotirib qo'yish / yechish">📌</button>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="nav-section-label">Asosiy</div>
+                <button class="nav-item active" onclick="App.switchTab('dashboard', this)" id="nav-dashboard">
+                    <span class="nav-icon"><img src="/icons/dashboard.png" alt=""></span> <span data-i18n="dashboard">Dashboard</span>
+                </button>
+
+                <div class="nav-section-label" style="margin-top:8px">Operatsiyalar</div>
+                <button class="nav-item" onclick="App.switchTab('kirim', this)" id="nav-kirim">
+                    <span class="nav-icon"><img src="/icons/kirim-chiqim.png" alt=""></span> <span data-i18n="kirimChiqim">Kirim / Chiqim / Transfer</span>
+                </button>
+                <button class="nav-item" onclick="App.switchTab('zayavka', this)" id="nav-zayavka">
+                    <span class="nav-icon"><img src="/icons/zayavka.png" alt=""></span> Zayavka
+                    <span class="nav-badge proplus">PRO+</span>
+                </button>
+                <button class="nav-item" onclick="App.switchTab('rasxot', this)" id="nav-rasxot">
+                    <span class="nav-icon"><img src="/icons/rasxot.png" alt=""></span> Rasxot
+                    <span class="nav-badge proplus">PRO+</span>
+                </button>
+                <button class="nav-item" onclick="App.switchTab('pto', this)" id="nav-pto" style="display:none">
+                    <span class="nav-icon"><img src="/icons/pto.png" alt=""></span> PTO
+                </button>
+                <button class="nav-item" onclick="App.switchTab('prorab', this)" id="nav-prorab" style="display:none">
+                    <span class="nav-icon"><img src="/icons/prorab.png" alt=""></span> Prorab jurnali
+                </button>
+                <button class="nav-item" onclick="App.switchTab('zadanya', this)" id="nav-zadanya" style="display:none">
+                    <span class="nav-icon">🗓️</span> Zadanyalar
+                </button>
+                <button class="nav-item" onclick="App.switchTab('sotuv', this)" id="nav-sotuv">
+                    <span class="nav-icon"><img src="/icons/sotuv.png" alt=""></span> Sotuv
+                    <span class="nav-badge proplus">PRO+</span>
+                </button>
+
+                <div class="nav-section-label" style="margin-top:8px">Hisobot</div>
+                <button class="nav-item" onclick="App.switchTab('qoldiq', this)" id="nav-qoldiq">
+                    <span class="nav-icon"><img src="/icons/qoldiq.png" alt=""></span> <span data-i18n="qoldiq">Qoldiq</span>
+                </button>
+                <button class="nav-item" onclick="App.switchTab('jurnal', this)" id="nav-jurnal">
+                    <span class="nav-icon"><img src="/icons/jurnal.png" alt=""></span> <span data-i18n="jurnal">Jurnal</span>
+                </button>
+                <button class="nav-item" onclick="App.switchTab('minqoldiq', this)" id="nav-minqoldiq">
+                    <span class="nav-icon"><img src="/icons/minqoldiq.png" alt=""></span> <span data-i18n="minQoldiq">Min Qoldiq</span>
+                </button>
+
+                <div class="nav-section-label" style="margin-top:8px">Skladchi</div>
+                <button class="nav-item" onclick="App.switchTab('inventar', this)" id="nav-inventar">
+                    <span class="nav-icon"><img src="/icons/inventar.png" alt=""></span> <span data-i18n="inventarizatsiya">Inventarizatsiya</span>
+                </button>
+
+                <div class="nav-section-label" style="margin-top:8px">Analitika</div>
+                <button class="nav-item" onclick="App.switchTab('hisobot', this)" id="nav-hisobot">
+                    <span class="nav-icon"><img src="/icons/hisobot.png" alt=""></span> <span data-i18n="hisobotlar">Hisobotlar</span>
+                    <span class="nav-badge pro">PRO</span>
+                </button>
+                <button class="nav-item" onclick="App.switchTab('charts', this)" id="nav-charts">
+                    <span class="nav-icon"><img src="/icons/charts.png" alt=""></span> <span data-i18n="chartlar">Chartlar</span>
+                    <span class="nav-badge proplus">PRO+</span>
+                </button>
+
+                <div class="nav-section-label" style="margin-top:8px">Buxgalteriya</div>
+                <button class="nav-item" onclick="App.switchTab('tolov', this)" id="nav-tolov">
+                    <span class="nav-icon">💸</span> <span>To'lov rejasi</span>
+                </button>
+                <button class="nav-item" onclick="App.switchTab('bank', document.getElementById('nav-bank'))" id="nav-moliya" style="display:none">
+                    <span class="nav-icon"><img src="/icons/moliya.png" alt=""></span> <span data-i18n="moliya">Moliya</span>
+                    <span class="nav-badge proplus">PRO+</span>
+                </button>
+                <button class="nav-item" onclick="App.switchTab('bank', this)" id="nav-bank">
+                    <span class="nav-icon"><img src="/icons/bank.png" alt=""></span> <span>Bank</span>
+                    <span class="nav-badge proplus">PRO+</span>
+                </button>
+
+                <div class="nav-section-label" style="margin-top:8px">Boshqaruv</div>
+                <button class="nav-item" onclick="App.switchTab('tarix', this)" id="nav-tarix" style="display:none">
+                    <span class="nav-icon"><img src="/icons/tarix.png" alt=""></span> <span data-i18n="tarix">Tarix</span>
+                </button>
+                <button class="nav-item" onclick="App.switchTab('admin', this)" id="nav-admin" style="display:none">
+                    <span class="nav-icon"><img src="/icons/admin.png" alt=""></span> <span data-i18n="adminPanel">Admin Panel</span>
+                </button>
+                <button class="nav-item" onclick="App.switchTab('orders', this)" id="nav-orders" style="display:none">
+                    <span class="nav-icon"><img src="/icons/orders.png" alt=""></span> <span>Buyurtmalar</span>
+                </button>
+                <button class="nav-item" onclick="App.switchTab('settings', this)" id="nav-settings">
+                    <span class="nav-icon"><img src="/icons/settings.png" alt=""></span> <span data-i18n="sozlamalar">Sozlamalar</span>
+                </button>
+            </div>
+
+            <a href="/" class="sidebar-home-btn">🏠 Bosh sahifa</a>
+
+            <div class="sidebar-user">
+                <div class="sidebar-avatar" id="sidebar-avatar">JA</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name" id="sidebar-username">—</div>
+                    <div class="sidebar-user-role role-free" id="sidebar-role">FREE</div>
+                </div>
+                <button class="sidebar-logout" onclick="App.doLogout()" title="Chiqish">✕</button>
+            </div>
+        </nav>
+
+        <!-- MAIN -->
+        <div class="main-content">
+            <header class="top-header">
+                <h1 class="header-title" id="header-title">Dashboard</h1>
+                <div class="header-right">
+                    <div class="header-date" id="current-date">—</div>
+                    <div class="header-premium-badge badge-free" id="header-tier-badge">FREE</div>
+                </div>
+            </header>
+
+            <div class="page-content">
+
+                <!-- ===== DASHBOARD TAB ===== -->
+                <div class="tab-panel active" id="tab-dashboard">
+                    <div class="stats-grid" id="stats-grid">
+                        <div class="stat-card accent">
+                            <div class="stat-icon">📥</div>
+                            <div class="stat-label" data-i18n="jamiKirim">Jami Kirim</div>
+                            <div class="stat-value" id="stat-kirim">0</div>
+                            <div class="stat-change up" id="stat-kirim-change">↑ 0%</div>
+                        </div>
+                        <div class="stat-card red-card">
+                            <div class="stat-icon">📤</div>
+                            <div class="stat-label" data-i18n="jamiChiqim">Jami Chiqim</div>
+                            <div class="stat-value" id="stat-chiqim">0</div>
+                            <div class="stat-change down" id="stat-chiqim-change">↓ 0%</div>
+                        </div>
+                        <div class="stat-card green-card">
+                            <div class="stat-icon">💰</div>
+                            <div class="stat-label" data-i18n="hozirgiQoldiq">Hozirgi Qoldiq</div>
+                            <div class="stat-value" id="stat-qoldiq">0</div>
+                        </div>
+                        <div class="stat-card orange-card">
+                            <div class="stat-icon">📦</div>
+                            <div class="stat-label" data-i18n="mahsulotlarSon">Mahsulotlar</div>
+                            <div class="stat-value" id="stat-products">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Low stock warning -->
+                    <div class="card mb-24" id="low-stock-card" style="display:none; border-left:4px solid var(--orange)">
+                        <div class="card-header">
+                            <div><div class="card-title">⚠️ <span data-i18n="kamQolgan">Kam Qolgan Mahsulotlar</span></div></div>
+                        </div>
+                        <div id="low-stock-list"></div>
+                    </div>
+
+                    <!-- 1. OBYEKTLAR KONTEYNERLARI -->
+                    <div class="card mb-24" id="dash-obyektlar-card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">🏢 Obyektlar</div>
+                                <div class="card-subtitle">Har bir obyekt bo'yicha qoldiq — batafsil uchun bosing</div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="App.loadData()">↻ Yangilash</button>
+                        </div>
+                        <div class="obyekt-grid" id="dash-obyekt-grid"></div>
+                    </div>
+
+                    <!-- 2. TO'LOV REJASI -->
+                    <div class="card mb-24" id="dash-tolov-card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title" style="cursor:pointer" onclick="Dashboard.gotoTolov()" title="To'lov rejasiga o'tish">
+                                    💸 To'lov rejasi <span id="dash-tolov-year" style="font-weight:400;opacity:.7"></span>
+                                </div>
+                                <div id="dash-tolov-total" class="mono card-subtitle" style="font-weight:700"></div>
+                            </div>
+                            <div style="display:flex;gap:8px;align-items:center">
+                                <button class="btn btn-primary btn-sm" onclick="Dashboard.gotoTolov()">→ Barchasi</button>
+                                <button class="btn btn-outline btn-sm" onclick="Dashboard.loadTolovReja()">↻</button>
+                            </div>
+                        </div>
+                        <div id="dash-tolov-body"></div>
+                    </div>
+
+                    <!-- 3. FIRMALAR HISOBOTI -->
+                    <div class="card mb-24" id="dash-firma-card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">💸 Firmalar hisoboti</div>
+                                <div id="dash-firma-total" class="mono card-subtitle" style="font-weight:700; cursor:pointer"
+                                     ondblclick="Dashboard.gotoFirmaReport()" title="Hisobotga o'tish — 2 marta bosing"></div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="Dashboard.loadFirmaBalances()">↻ Yangilash</button>
+                        </div>
+                        <div id="dash-firma-body"></div>
+                    </div>
+
+                    <!-- 4. KIRIM/CHIQIM TRENDI + MAHSULOT TAQSIMOTI -->
+                    <div class="charts-grid mb-24">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title" data-i18n="kirimChiqimTrend">Kirim / Chiqim Trendi</div>
+                                    <div class="card-subtitle" data-i18n="oxirgi7kun">Oxirgi 7 kun</div>
+                                </div>
+                                <div class="period-selector" id="trend-period">
+                                    <button class="period-btn active" onclick="Charts.setTrendPeriod(7, this)">7 kun</button>
+                                    <button class="period-btn" onclick="Charts.setTrendPeriod(14, this)">14 kun</button>
+                                    <button class="period-btn" onclick="Charts.setTrendPeriod(30, this)">30 kun</button>
+                                </div>
+                            </div>
+                            <div class="chart-container"><canvas id="trendChart"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title" data-i18n="mahsulotTaqsimot">Mahsulot Taqsimoti</div>
+                                    <div class="card-subtitle" data-i18n="qoldiqBoyicha">Qoldiq bo'yicha</div>
+                                </div>
+                            </div>
+                            <div class="chart-container"><canvas id="distributionChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <!-- 5. YUK JARAYONI (PIPELINE) -->
+                    <div class="card mb-24" id="dash-cargo-card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">🚚 Yuk jarayoni</div>
+                                <div class="card-subtitle">So'raldi → Yo'lda → Qabul qilindi</div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="App.loadData()">↻ Yangilash</button>
+                        </div>
+                        <div class="cargo-board" id="dash-cargo-board"></div>
+                    </div>
+
+                    <!-- 6. OXIRGI AMALLAR + FAOLIYAT -->
+                    <div class="charts-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title" data-i18n="oxirgiAmallar">Oxirgi Amallar</div>
+                                    <div class="card-subtitle" id="dash-jurnal-count">0 yozuv</div>
+                                </div>
+                                <button class="btn btn-outline btn-sm" onclick="App.loadData()" data-i18n="yangilashBtn">↻ Yangilash</button>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr><th data-i18n="sana">Sana</th><th data-i18n="tur">Tur</th><th data-i18n="mahsulot">Mahsulot</th><th data-i18n="miqdor">Miqdor</th><th data-i18n="summa">Summa</th></tr></thead>
+                                    <tbody id="last-rows">
+                                        <tr><td colspan="5" class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text" data-i18n="malumotYuklanmoqda">Ma'lumot yuklanmoqda...</div></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title" data-i18n="faoliyat">Faoliyat</div>
+                                    <div class="card-subtitle" data-i18n="oxirgiHarakatlar">Oxirgi harakatlar</div>
+                                </div>
+                            </div>
+                            <div class="timeline" id="activity-timeline">
+                                <div class="empty-state"><div class="empty-state-text" data-i18n="haliFaoliyatYoq">Hali faoliyat yo'q</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== KIRIM/CHIQIM TAB ===== -->
+                <div class="tab-panel" id="tab-kirim">
+                    <div style="display: grid; grid-template-columns: 2.2fr 1fr; gap: 24px;">
+                        <div>
+                            <div class="flex-between mb-16" style="background:var(--bg-card); padding:16px; border-radius:var(--radius-md); border:1px solid var(--border);">
+                                <h2 id="kc-title" style="margin:0; font-size:18px;">📥 <span data-i18n="kirim">Kirim</span> (<span data-i18n="kirimCap">Prixod</span>)</h2>
+                                <div style="display:flex; gap:8px;">
+                                    <button class="btn btn-sm btn-green" id="btn-toggle-kirim" onclick="KirimChiqim.switchKC('kirim')" data-i18n="kirimCap">KIRIM</button>
+                                    <button class="btn btn-sm btn-outline" id="btn-toggle-chiqim" onclick="KirimChiqim.switchKC('chiqim')" data-i18n="chiqimCap">CHIQIM</button>
+                                    <button class="btn btn-sm btn-outline" id="btn-toggle-vozvrat" onclick="KirimChiqim.switchKC('vozvrat')">↩️ VOZVRAT</button>
+                                    <button class="btn btn-sm btn-outline" id="btn-toggle-transfer" onclick="App.switchTab('transfer')" data-i18n="transfer">TRANSFER</button>
+                                </div>
+                            </div>
+
+                            <!-- KIRIM FORM -->
+                            <div class="form-card kirim-form" id="kc-form-kirim">
+                                <div style="display:flex;gap:16px;align-items:flex-end;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+                                    <div style="flex:1">
+                                        <div class="f-label" data-i18n="sana">Sana</div>
+                                        <input class="f-input" id="k-sana" value="" placeholder="DD.MM.YYYY" style="margin-bottom:0">
+                                    </div>
+                                </div>
+                                <div class="f-label" data-i18n="qaysiFirmadan">1. Qaysi firmadan (Yetkazib beruvchi) <span style="color:var(--red)">*</span></div>
+                                <div style="display:flex;gap:8px">
+                                    <div style="position:relative;flex:1">
+                                        <input class="f-input" id="k-yetkazuvchi" placeholder="Firma nomini kiriting..." autocomplete="off" style="margin-bottom:0;width:100%" oninput="KirimChiqim.filterFirmas(this)" onfocus="KirimChiqim.filterFirmas(this)" onblur="setTimeout(()=>KirimChiqim.hideFirmaDropdown(),200)">
+                                        <div class="autocomplete-dropdown" id="dropdown-firma-kc"></div>
+                                    </div>
+                                    <button class="btn btn-outline owner-only" style="padding:0 12px; flex-shrink:0" title="Yangi firma qo'shish" onclick="document.getElementById('kirim-new-firm-form').style.display='block'">➕</button>
+                                </div>
+                                <div id="kirim-new-firm-form" style="display:none; background:rgba(30,41,59,0.5); padding:16px; border-radius:8px; margin-top:8px; border:1px solid var(--border)">
+                                    <div style="font-size:12px; font-weight:bold; margin-bottom:12px; color:var(--accent-light)">Yangi firma qo'shish</div>
+                                    <input class="f-input" id="knf-nom" placeholder="Firma nomi" style="margin-bottom:8px">
+                                    <input class="f-input" id="knf-inn" placeholder="INN" style="margin-bottom:8px">
+                                    <input class="f-input" id="knf-telegram" placeholder="Telegram ID" style="margin-bottom:8px">
+                                    <input class="f-input" id="knf-phone" placeholder="Telefon (+998...)" style="margin-bottom:8px">
+                                    <input class="f-input" id="knf-address" placeholder="Manzil" style="margin-bottom:12px">
+                                    <div style="display:flex;gap:8px;justify-content:flex-end">
+                                        <button class="btn btn-sm btn-outline" onclick="document.getElementById('kirim-new-firm-form').style.display='none'">Bekor qilish</button>
+                                        <button class="btn btn-sm btn-primary" onclick="KirimChiqim.saveNewFirm()">Saqlash</button>
+                                    </div>
+                                </div>
+
+                                <div class="f-label mt-16" data-i18n="qaysiObyektga">Qaysi Obyektga kirim qilinmoqda</div>
+                                <select class="f-select" id="k-obyekt" onchange="KirimChiqim.renderSideQoldiq()"></select>
+
+                                <div class="f-label mt-16" style="color:var(--red)">📄 Nakladnoy rasmi * (majburiy)</div>
+                                <label class="btn btn-outline btn-full" style="cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px" title="Nakladnoy rasmini biriktirish">
+                                    📷 Nakladnoy rasmini biriktirish
+                                    <input type="file" id="k-nakladnoy-img" accept="image/*" capture="environment" style="display:none" onchange="KirimChiqim.onNakladnoyImg(this)">
+                                </label>
+                                <div id="k-nakladnoy-imgname" style="font-size:11px;color:var(--green);margin-top:4px"></div>
+                                <input class="f-input" id="k-nakladnoy-no" placeholder="Nakladnoy raqami (ixtiyoriy)" style="margin-top:8px;margin-bottom:0">
+
+                                <div class="f-label mt-16" style="margin-bottom:12px;" data-i18n="mahsulotlarSon">2. Mahsulotlar</div>
+                                <div id="kirim-rows"></div>
+                                <button class="btn btn-outline btn-sm mb-16" onclick="KirimChiqim.addRow('kirim')">+ <span data-i18n="yangiQator">Mahsulot qatorini qo'shish</span></button>
+
+                                <div class="f-label" data-i18n="izoh">Izoh</div>
+                                <input class="f-input" id="k-izoh" data-i18n-ph="ixtiyoriy" placeholder="Ixtiyoriy...">
+
+                                <div class="total-summary"><span data-i18n="jami">Jami</span>: <span id="k-jami-summa" style="color:var(--green)">0</span> <span data-i18n="narxSum">so'm</span></div>
+                                <button class="btn btn-green btn-full" onclick="KirimChiqim.submitKirim()" data-i18n="kirimQoshish">KIRIM QO'SHISH</button>
+                                <div class="success-msg" id="k-msg"></div>
+                            </div>
+
+                            <!-- CHIQIM FORM -->
+                            <div class="form-card chiqim-form" id="kc-form-chiqim" style="display:none">
+                                <div style="display:flex;gap:16px;align-items:flex-end;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+                                    <div style="flex:1">
+                                        <div class="f-label" data-i18n="sana">Sana</div>
+                                        <input class="f-input" id="c-sana" value="" placeholder="DD.MM.YYYY" style="margin-bottom:0">
+                                    </div>
+                                </div>
+                                <div class="f-label" data-i18n="qaysiObyektdan">1. Qaysi Obyektdan Chiqim qilinmoqda</div>
+                                <select class="f-select" id="c-oluvchi" onchange="KirimChiqim.onChiqimObyektChange()"></select>
+
+                                <div class="f-label mt-16">2. Brigada / Ishchi (kim oldi)</div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+                                    <select class="f-select" id="c-brigada" style="margin-bottom:0">
+                                        <option value="">— Tanlang —</option>
+                                    </select>
+                                    <input class="f-input" id="c-brigada-name" placeholder="Yoki nom yozing..." style="margin-bottom:0">
+                                </div>
+
+                                <!-- Blok / Qavat / Ish turi (PTO) — dinamik ko'rinadi -->
+                                <div id="c-blok-wrap" style="display:none">
+                                  <div class="f-label mt-16">3. Blok / Bo'lim <span style="color:var(--red)">*</span></div>
+                                  <select class="f-select" id="c-blok" onchange="KirimChiqim.onChiqimBlokChange()">
+                                    <option value="">— Blokni tanlang —</option>
+                                  </select>
+                                </div>
+                                <div id="c-qavat-wrap" style="display:none">
+                                  <div class="f-label mt-16">Qavat <span style="color:var(--red)">*</span></div>
+                                  <select class="f-select" id="c-qavat">
+                                    <option value="">— Qavatni tanlang —</option>
+                                  </select>
+                                </div>
+                                <div class="f-label mt-16" style="margin-bottom:12px;" data-i18n="mahsulotlarSon">4. Mahsulotlar</div>
+                                <div id="chiqim-rows"></div>
+                                <button class="btn btn-outline btn-sm mb-16" onclick="KirimChiqim.addRow('chiqim')">+ <span data-i18n="yangiQator">Mahsulot qatorini qo'shish</span></button>
+
+                                <div class="f-label" data-i18n="izoh">Izoh</div>
+                                <input class="f-input" id="c-izoh" data-i18n-ph="ixtiyoriy" placeholder="Ixtiyoriy...">
+
+                                <div class="total-summary"><span data-i18n="jami">Jami</span>: <span id="c-jami-summa" style="color:var(--red)">0</span> <span data-i18n="narxSum">so'm</span></div>
+                                <button class="btn btn-red btn-full" onclick="KirimChiqim.submitChiqim()" data-i18n="chiqimQoshish">CHIQIM QO'SHISH</button>
+                                <div class="success-msg" id="c-msg"></div>
+                            </div>
+
+                            <!-- VOZVRAT FORM (firmaga qaytarish) -->
+                            <div class="form-card vozvrat-form" id="kc-form-vozvrat" style="display:none">
+                                <div style="display:flex;gap:16px;align-items:flex-end;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+                                    <div style="flex:1">
+                                        <div class="f-label" data-i18n="sana">Sana</div>
+                                        <input class="f-input" id="v-sana" value="" placeholder="DD.MM.YYYY" style="margin-bottom:0">
+                                    </div>
+                                </div>
+                                <div class="f-label">1. Qaysi firmaga qaytarilmoqda <span style="color:var(--red)">*</span></div>
+                                <div style="display:flex;gap:8px">
+                                    <input class="f-input" id="v-firma" placeholder="Firma nomini kiriting..." autocomplete="off" list="firms-list" style="margin-bottom:0;flex:1">
+                                    <button class="btn btn-outline owner-only" style="padding:0 12px;flex-shrink:0" title="Yangi firma qo'shish" onclick="App.promptNewFirm('v-firma')">➕</button>
+                                </div>
+
+                                <div class="f-label mt-16">2. Qaysi Obyektdan qaytarilmoqda</div>
+                                <select class="f-select" id="v-obyekt" onchange="KirimChiqim.renderSideQoldiq()"></select>
+
+                                <div class="f-label mt-16" style="margin-bottom:12px;">3. Mahsulotlar</div>
+                                <div id="vozvrat-rows"></div>
+                                <button class="btn btn-outline btn-sm mb-16" onclick="KirimChiqim.addRow('vozvrat')">+ <span data-i18n="yangiQator">Mahsulot qatorini qo'shish</span></button>
+
+                                <div class="f-label" data-i18n="izoh">Izoh</div>
+                                <input class="f-input" id="v-izoh" data-i18n-ph="ixtiyoriy" placeholder="Ixtiyoriy...">
+
+                                <div class="total-summary"><span data-i18n="jami">Jami</span>: <span id="v-jami-summa" style="color:var(--orange)">0</span> <span data-i18n="narxSum">so'm</span></div>
+                                <button class="btn btn-primary btn-full" onclick="KirimChiqim.submitVozvrat()">↩️ VOZVRAT QILISH</button>
+                                <div class="success-msg" id="v-msg"></div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT SIDE - QOLDIQ -->
+                        <div>
+                            <div class="card" style="height:calc(100vh - 120px); overflow-y:auto; padding:16px;">
+                                <div class="card-title" style="font-size:14px; position:sticky; top:-16px; background:var(--bg-card); z-index:10; padding:16px 0 8px 0; border-bottom:1px solid var(--border); margin-top:-16px; margin-bottom:12px;">
+                                    📦 <span data-i18n="omborQoldiq">Ombor qoldig'i</span><br>
+                                    <span style="font-size:10px; color:var(--text-secondary); font-weight:normal" data-i18n="omborQoldiqHint">2 marta bosing - Formaga qo'shiladi</span>
+                                </div>
+                                <div style="margin-bottom:12px;">
+                                    <input class="f-input" id="qoldiq-search" placeholder="Qidirish..." data-i18n="qidirish" oninput="KirimChiqim.renderSideQoldiq()" style="margin-bottom:8px; font-size:12px;">
+                                    <div style="display:flex; gap:4px;">
+                                        <button class="btn btn-sm btn-outline" onclick="KirimChiqim.sortSide('name')" id="sort-qoldiq-name">A-Z</button>
+                                        <button class="btn btn-sm btn-outline" onclick="KirimChiqim.sortSide('qoldiq')" id="sort-qoldiq-qoldiq" data-i18n="qoldiq">Qoldiq</button>
+                                    </div>
+                                </div>
+                                <div id="side-qoldiq-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== QOLDIQ TAB ===== -->
+                <div class="tab-panel" id="tab-qoldiq">
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title" data-i18n="mahsulotQoldiqlari">Mahsulot Qoldiqlari</div>
+                                <div class="card-subtitle" id="qoldiq-count">0 mahsulot</div>
+                            </div>
+                            <div style="display:flex;gap:12px;align-items:center">
+                                <div class="f-label" style="margin:0" data-i18n="obyektFiltrlash">Obyekt:</div>
+                                <select class="f-select" id="qoldiq-obyekt-filter" onchange="Qoldiq.render()" style="margin-bottom:0;min-width:160px">
+                                    <option value="Barchasi" data-i18n="barchasi">Barchasi</option>
+                                </select>
+                                <button class="btn btn-outline btn-sm" onclick="Qoldiq.exportXLS()">📥 XLS</button>
+                                <button class="btn btn-outline btn-sm" onclick="Qoldiq.print()">🖨️ Chop etish</button>
+                                <button class="btn btn-outline btn-sm" onclick="App.loadData()" data-i18n="yangilashBtn">↻ Yangilash</button>
+                            </div>
+                        </div>
+                        <div class="quick-summary" style="margin-bottom:20px;">
+                            <div class="quick-item" style="flex:1;">
+                                <div class="quick-item-val" style="color:var(--orange);font-size:28px" id="qoldiq-total-summa">0 so'm</div>
+                                <div class="quick-item-label" data-i18n="jamiSumma">Jami Summa</div>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table qoldiq-table">
+                                <thead>
+                                    <tr class="qoldiq-header-row">
+                                        <th onclick="Qoldiq.sort('index')" style="cursor:pointer">#</th>
+                                        <th onclick="Qoldiq.sort('mahsulot')" style="cursor:pointer" data-i18n="mahsulot">Mahsulot</th>
+                                        <th onclick="Qoldiq.sort('obyekt')" style="cursor:pointer" data-i18n="obyekt">Obyekt</th>
+                                        <th onclick="Qoldiq.sort('kirim')" style="cursor:pointer" data-i18n="kirimText">📥 Kirim</th>
+                                        <th onclick="Qoldiq.sort('chiqim')" style="cursor:pointer" data-i18n="chiqimText">📤 Chiqim</th>
+                                        <th onclick="Qoldiq.sort('qoldiq')" style="cursor:pointer" data-i18n="omborQoldiqText">📦 Qoldiq</th>
+                                        <th onclick="Qoldiq.sort('summa')" style="cursor:pointer" data-i18n="summa">💰 Summa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="qoldiq-rows"><tr><td colspan="7" class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-text" data-i18n="yuklanmoqda">Yuklanmoqda...</div></td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== JURNAL TAB ===== -->
+                <div class="tab-panel" id="tab-jurnal">
+                  <div class="jurnal-layout">
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title" data-i18n="toliqJurnal">To'liq Jurnal</div>
+                                <div class="card-subtitle" id="jurnal-count2">0 yozuv</div>
+                            </div>
+                            <div style="display:flex;gap:8px">
+                                <input class="f-input" id="jurnal-search" placeholder="Qidirish..." data-i18n="qidirish" oninput="Jurnal.render()" style="margin-bottom:0;width:180px;font-size:12px">
+                                <select class="f-select" id="jurnal-obyekt-filter" onchange="Jurnal.render()" style="margin-bottom:0;min-width:140px"><option value="Barchasi" data-i18n="barchasi">Barchasi</option></select>
+                                <select class="f-select" id="jurnal-type-filter" onchange="Jurnal.render()" style="margin-bottom:0;min-width:120px">
+                                    <option value="Barchasi" data-i18n="barchasi">Barchasi</option>
+                                    <option value="Kirim" data-i18n="faqatKirim">Faqat Kirim</option>
+                                    <option value="Chiqim" data-i18n="faqatChiqim">Faqat Chiqim</option>
+                                </select>
+                                <select class="f-select" id="jurnal-kat-filter" onchange="Jurnal.render()" style="margin-bottom:0;min-width:130px">
+                                    <option value="Barchasi" data-i18n="barchasi">Barchasi</option>
+                                    <option value="Firmadan">Firmadan</option>
+                                    <option value="Transfer">Transfer</option>
+                                    <option value="Abyom">Abyom</option>
+                                    <option value="Rasxot">Rasxot</option>
+                                    <option value="Vozvrat">Vozvrat</option>
+                                    <option value="Inventarizatsiya">Inventarizatsiya</option>
+                                </select>
+                                <button class="btn btn-outline btn-sm" onclick="App.loadData()" data-i18n="yangilash">↻ Yangilash</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>#</th><th data-i18n="sana">Sana</th><th data-i18n="tur">Tur</th><th data-i18n="kategoriya">Kategoriya</th><th data-i18n="obyekt">Obyekt</th><th data-i18n="mahsulot">Mahsulot</th><th data-i18n="summa">Summa</th><th data-i18n="firma">Firma</th><th data-i18n="amallar">Amallar</th>
+                                </tr></thead>
+                                <tbody id="jurnal-rows"><tr><td colspan="9" class="empty-state"><div class="empty-state-icon">📜</div><div class="empty-state-text">Yuklanmoqda...</div></td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- O'NG PANEL — OVERVIEW -->
+                    <aside class="jurnal-overview">
+                        <div class="jrn-ov-title">📊 Umumiy ko'rinish</div>
+                        <div class="jrn-ov-stat">
+                            <div class="jrn-ov-lbl">Jami yozuvlar</div>
+                            <div class="jrn-ov-val" id="jrn-ov-count">0</div>
+                        </div>
+                        <div class="jrn-ov-row">
+                            <div class="jrn-ov-mini up">
+                                <div class="jrn-ov-lbl">📥 Kirim</div>
+                                <div class="jrn-ov-num" id="jrn-ov-kirim">0</div>
+                            </div>
+                            <div class="jrn-ov-mini down">
+                                <div class="jrn-ov-lbl">📤 Chiqim</div>
+                                <div class="jrn-ov-num" id="jrn-ov-chiqim">0</div>
+                            </div>
+                        </div>
+                        <div class="jrn-ov-sub">Kategoriyalar bo'yicha</div>
+                        <div id="jrn-ov-kat" class="jrn-ov-kat"></div>
+                        <div class="jrn-ov-sub">Eng faol obyektlar</div>
+                        <div id="jrn-ov-obyekt" class="jrn-ov-obj"></div>
+                    </aside>
+                  </div>
+                </div>
+
+                <!-- ===== TARIX TAB ===== -->
+                <div class="tab-panel" id="tab-tarix">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title" data-i18n="ochirilganYozuvlar">🗂️ O'chirilgan yozuvlar tarixi</div>
+                                <div class="card-subtitle" id="archive-count">0 yozuv</div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="Jurnal.clearArchive()">🗑️ Hammasini tozalash</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                        <thead><tr><th data-i18n="sana">Sana</th><th data-i18n="tur">Tur</th><th data-i18n="obyekt">Obyekt</th><th data-i18n="mahsulot">Mahsulot</th><th data-i18n="miqdor">Miqdor</th><th data-i18n="summa">Summa</th><th data-i18n="holat">Holat</th><th data-i18n="amallar">Amal</th></tr></thead>
+                                <tbody id="archive-rows"><tr><td colspan="8" class="empty-state"><div class="empty-state-text">O'chirilgan yozuvlar yo'q</div></td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TRANSFER TAB (Skladchi) ===== -->
+                <div class="tab-panel" id="tab-transfer">
+                    <div style="display: grid; grid-template-columns: 2.2fr 1fr; gap: 24px;">
+                        <div>
+                            <div class="card mb-24">
+                                <div class="card-header flex-between mb-16" style="padding:0; border:none; margin-bottom:16px;">
+                                    <div>
+                                        <h2 style="margin:0; font-size:18px;">🔄 Ombor Transferi</h2>
+                                    </div>
+                                    <div style="display:flex; gap:8px;">
+                                        <button class="btn btn-sm btn-outline" onclick="App.switchTab('kirim'); KirimChiqim.switchKC('kirim')" data-i18n="kirimCap">KIRIM</button>
+                                        <button class="btn btn-sm btn-outline" onclick="App.switchTab('kirim'); KirimChiqim.switchKC('chiqim')" data-i18n="chiqimCap">CHIQIM</button>
+                                        <button class="btn btn-sm btn-accent" style="background:var(--accent); color:var(--text); border:none;" onclick="App.switchTab('transfer')" data-i18n="transfer">TRANSFER</button>
+                                    </div>
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;">
+                                    <div>
+                                        <div class="f-label">Qayerdan</div>
+                                        <select class="f-select" id="trf-from" onchange="Warehouse.onFromChange()"></select>
+                                    </div>
+                                    <div>
+                                        <div class="f-label">Qayerga</div>
+                                        <select class="f-select" id="trf-to"></select>
+                                    </div>
+                                </div>
+                                <div class="f-label" style="margin-bottom:12px">Mahsulotlar</div>
+                                <div id="trf-rows"></div>
+                                <button class="btn btn-outline btn-sm mb-16" onclick="Warehouse.addTransferRow()">+ Mahsulot qatorini qo'shish</button>
+
+                                <div class="f-label" data-i18n="umumiyIzoh">Umumiy izoh (ixtiyoriy)</div>
+                                <input class="f-input" id="trf-note" data-i18n-ph="ixtiyoriy" placeholder="Ixtiyoriy...">
+
+                                <button class="btn btn-primary btn-full mt-16" onclick="Warehouse.doTransferAll()">🔄 TRANSFER QILISH</button>
+                                <div class="success-msg" id="trf-msg"></div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header"><div><div class="card-title">Transfer Tarixi</div></div></div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>Sana</th><th>Qayerdan</th><th>Qayerga</th><th>Mahsulot</th><th>Miqdor</th><th>Operator</th></tr></thead>
+                                        <tbody id="transfer-rows"><tr><td colspan="6" class="empty-state"><div class="empty-state-text">Transfer tarixi bo'sh</div></td></tr></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- RIGHT SIDE - QOLDIQ FOR TRANSFER -->
+                        <div>
+                            <div class="card" style="height:calc(100vh - 120px); overflow-y:auto; padding:16px;">
+                                <div class="card-title" style="font-size:14px; position:sticky; top:-16px; background:var(--bg-card); z-index:10; padding:16px 0 8px 0; border-bottom:1px solid var(--border); margin-top:-16px; margin-bottom:12px;">
+                                    📦 Ombor qoldig'i (Qayerdan)<br>
+                                    <span style="font-size:10px; color:var(--text-secondary); font-weight:normal">2 marta bosing - Formaga qo'shiladi</span>
+                                </div>
+                                <div style="margin-bottom:12px;">
+                                    <input class="f-input" id="trf-qoldiq-search" placeholder="Qidirish..." oninput="Warehouse.renderTransferQoldiq()" style="margin-bottom:8px; font-size:12px;">
+                                    <div style="display:flex; gap:4px;">
+                                        <button class="btn btn-sm btn-outline" onclick="Warehouse.sortTransferSide('name')">A-Z</button>
+                                        <button class="btn btn-sm btn-outline" onclick="Warehouse.sortTransferSide('qoldiq')">Qoldiq</button>
+                                    </div>
+                                </div>
+                                <div id="trf-side-qoldiq-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== INVENTARIZATSIYA TAB ===== -->
+                <div class="tab-panel" id="tab-inventar">
+                    <div class="inventar-resize-container" style="display:flex; gap:12px; align-items:stretch;">
+
+                        <!-- LEFT: Inventar Form -->
+                        <div class="inventar-left-panel" style="flex:1.4; min-width:300px;">
+                            <div class="card mb-24" style="height:100%; display:flex; flex-direction:column;">
+                                <div class="card-header">
+                                    <div>
+                                        <div class="card-title">📦 Inventarizatsiya</div>
+                                        <div class="card-subtitle">Haqiqiy qoldiqni tizim bilan solishtirish</div>
+                                    </div>
+                                    <div style="display:flex;gap:8px;align-items:center;">
+                                        <select class="f-select" id="inv-obyekt" onchange="Warehouse.loadInventarItems()" style="margin-bottom:0;min-width:150px"></select>
+                                    </div>
+                                </div>
+
+                                <!-- Search bar -->
+                                <div style="margin-bottom:16px;">
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <input class="f-input" id="inv-search" placeholder="🔍 Mahsulot qidirish..." oninput="Warehouse.filterInventarItems()" style="margin-bottom:0; flex:1;">
+                                        <button class="btn btn-outline btn-sm" id="inv-qr-btn" onclick="Warehouse.startInvScan()" title="QR orqali bitta mahsulotni topish" style="flex-shrink:0; white-space:nowrap;">📷 QR skaner</button>
+                                    </div>
+                                    <div id="inv-qr-reader" style="display:none; margin-top:8px; max-width:320px; border-radius:10px; overflow:hidden;"></div>
+                                    <button class="btn btn-outline btn-sm" id="inv-qr-stop" onclick="Warehouse.stopInvScan()" style="display:none; margin-top:8px; color:var(--red); border-color:var(--red);">📵 Skanerni yopish</button>
+                                    <div id="inv-qr-bar" style="display:none; margin-top:8px; align-items:center; gap:8px; padding:8px 12px; background:var(--accent-dim); border:1px solid var(--border); border-radius:8px; font-size:12px;">
+                                        <span id="inv-qr-label" style="flex:1; color:var(--text);"></span>
+                                        <button class="btn btn-sm btn-outline" onclick="Warehouse.clearInvScan()" style="flex-shrink:0;">✕ Bekor</button>
+                                    </div>
+                                </div>
+
+                                <!-- Items list -->
+                                <div id="inventar-items" style="flex:1; overflow-y:auto; margin:0 -4px; padding:0 4px;"></div>
+
+                                <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border); display:flex; gap:8px;">
+                                    <button class="btn btn-primary" style="flex:1" onclick="Warehouse.submitInventar()">✅ SAQLASH</button>
+                                </div>
+                                <div class="success-msg" id="inv-msg"></div>
+                            </div>
+                        </div>
+
+                        <!-- RESIZE HANDLE -->
+                        <div class="resize-handle" id="inventar-resize-handle"></div>
+
+                        <!-- RIGHT: Links + History -->
+                        <div class="inventar-right-panel" style="flex:1; min-width:300px; display:flex; flex-direction:column; gap:0;">
+                            <!-- Mobile Link Card -->
+                            <div class="card inv-top-card" style="flex:1; display:flex; flex-direction:column; min-height:100px; margin-bottom:6px;">
+                                <div class="card-header">
+                                    <div>
+                                        <div class="card-title">📱 Telefon Linki</div>
+                                        <div class="card-subtitle">Buxgalter telefon orqali inventar qiladi</div>
+                                    </div>
+                                    <button class="btn btn-sm btn-primary" onclick="Warehouse.createMobileLink()">+ Yaratish</button>
+                                </div>
+
+                                <div id="inv-mobile-link-section" style="display:none;">
+                                    <div style="background:var(--bg-secondary);border-radius:8px;padding:12px;margin-bottom:12px;">
+                                        <div class="f-label" style="margin-bottom:6px;">Havola:</div>
+                                        <div style="display:flex;gap:6px;">
+                                            <input class="f-input" id="inv-mobile-link" readonly style="flex:1;font-size:11px;font-family:monospace;margin-bottom:0;">
+                                            <button class="btn btn-sm btn-outline" onclick="Warehouse.copyMobileLink()" title="Nusxalash">📋</button>
+                                        </div>
+                                        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                                            <div id="inv-link-status" style="font-size:11px;color:var(--accent);">⚠️ 24 soat amal qiladi</div>
+                                            <div style="display:flex;gap:6px;">
+                                                <button class="btn btn-sm btn-outline" onclick="Warehouse.refreshLinksStatus()">🔄</button>
+                                                <button class="btn btn-sm btn-outline" onclick="Warehouse.cancelLink()" style="color:var(--red);">❌</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Links Table -->
+                                <div class="table-wrap" style="flex:1; overflow-y:auto; min-height:0;">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Sana</th>
+                                                <th>Obyekt</th>
+                                                <th>Status</th>
+                                                <th>Farq</th>
+                                                <th>Amal</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="inv-links-rows">
+                                            <tr><td colspan="5" class="empty-state"><div class="empty-state-text">Linklar yo'q</div></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="resize-handle-h" id="inv-right-resize-handle"></div>
+
+                            <!-- History Card -->
+                            <div class="card inv-bottom-card" style="flex:1; display:flex; flex-direction:column; min-height:100px; margin-top:6px;">
+                                <div class="card-header">
+                                    <div>
+                                        <div class="card-title">🗂️ Inventarizatsiya Tarixi</div>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline" onclick="Warehouse.toggleHistory()" id="inv-history-toggle-btn">▼ Yashirish</button>
+                                </div>
+                                <div id="inv-history-section" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+                                    <div class="table-wrap" style="flex:1; overflow-y:auto; min-height:0;">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Sana</th>
+                                                    <th>Obyekt</th>
+                                                    <th>Farqlar</th>
+                                                    <th>Summa</th>
+                                                    <th>Amal</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="inventar-rows">
+                                                <tr><td colspan="6" class="empty-state"><div class="empty-state-text">Inventarizatsiya tarixi bo'sh</div></td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ===== HISOBOT TAB (PRO) ===== -->
+                <div class="tab-panel" id="tab-hisobot">
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">📈 Hisobotlar</div>
+                                <div class="card-subtitle">Sana bo'yicha filtrlash va eksport</div>
+                            </div>
+                        </div>
+                        <div class="report-filters">
+                            <div><div class="f-label">Boshlanish</div><input type="date" class="filter-input" id="report-from"></div>
+                            <div><div class="f-label">Tugash</div><input type="date" class="filter-input" id="report-to"></div>
+                            <div><div class="f-label">Turi</div><select class="filter-input" id="report-type"><option value="all">Barchasi</option><option value="Kirim">Kirim</option><option value="Chiqim">Chiqim</option></select></div>
+                            <div><div class="f-label">Kategoriya</div><select class="filter-input" id="report-kat"><option value="Barchasi">Barchasi</option><option value="Firmadan">Firmadan</option><option value="Transfer">Transfer</option><option value="Abyom">Abyom</option><option value="Rasxot">Rasxot</option><option value="Vozvrat">Vozvrat</option><option value="Inventarizatsiya">Inventarizatsiya</option></select></div>
+                            <div><div class="f-label">Obyekt</div><select class="filter-input" id="report-obyekt"></select></div>
+                            <div><div class="f-label">Firma</div><input class="filter-input" id="report-firma" placeholder="Firma..." list="firms-list"></div>
+                            <div style="align-self:flex-end"><button class="btn btn-primary btn-sm" onclick="Reports.generate()">HISOBOT YARATISH</button></div>
+                        </div>
+                        <div id="report-summary" style="display:none">
+                            <div class="divider"></div>
+                            <div class="quick-summary" id="report-summary-cards"></div>
+                            <div class="divider"></div>
+                            <div class="flex-between mb-16">
+                                <div class="card-title">Natijalar</div>
+                                <div class="export-group">
+                                    <button class="btn btn-outline btn-sm" onclick="Reports.export('xlsx')">📄 XLS</button>
+                                    <button class="btn btn-outline btn-sm" onclick="Reports.export('print')">🖨️ Chop</button>
+                                </div>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr><th>#</th><th>Sana</th><th>Tur</th><th>Kategoriya</th><th>Mahsulot</th><th>Miqdor</th><th>Summa</th><th>Tomon</th><th>Obyekt</th></tr></thead>
+                                    <tbody id="report-rows"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== CHARTS TAB (PRO+) ===== -->
+                <div class="tab-panel" id="tab-charts">
+                    <div class="charts-grid mb-24">
+                        <div class="card">
+                            <div class="card-header"><div><div class="card-title">🎯 Status Hisoboti</div></div></div>
+                            <div class="chart-container"><canvas id="statusChart"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header"><div><div class="card-title">📊 Top Mahsulotlar</div></div></div>
+                            <div class="chart-container"><canvas id="topProductsChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="charts-grid mb-24">
+                        <div class="card">
+                            <div class="card-header"><div><div class="card-title">📅 Oylik Tahlil</div></div></div>
+                            <div class="chart-container"><canvas id="monthlyChart"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header"><div><div class="card-title">💹 Summa Trendi</div></div></div>
+                            <div class="chart-container"><canvas id="cashFlowChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="card mb-24">
+                        <div class="card-header"><div><div class="card-title">🤖 AI Tahlil va Prognoz</div></div></div>
+                        <div id="ai-analysis-text" style="padding:16px; background:rgba(31,41,55,0.4); border-left:4px solid #8b5cf6; border-radius:var(--radius-sm); margin-bottom:24px; color:var(--text-secondary); line-height:1.6;">Ma'lumotlar tahlil qilinmoqda...</div>
+                        <div class="chart-container" style="height:250px"><canvas id="predictionChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- ===== MOLIYA TAB (Buxgalter) ===== -->
+                <div class="tab-panel" id="tab-moliya">
+                    <div class="stats-grid mb-24">
+                        <div class="stat-card green-card">
+                            <div class="stat-icon">📥</div>
+                            <div class="stat-label">Debitorlar (bizga to'lashi kerak)</div>
+                            <div class="stat-value" id="mol-debtors">0</div>
+                        </div>
+                        <div class="stat-card red-card">
+                            <div class="stat-icon">📤</div>
+                            <div class="stat-label">Kreditorlar (biz to'lashimiz kerak)</div>
+                            <div class="stat-value" id="mol-creditors">0</div>
+                        </div>
+                        <div class="stat-card accent">
+                            <div class="stat-icon">💰</div>
+                            <div class="stat-label">Balans</div>
+                            <div class="stat-value" id="mol-balance">0</div>
+                        </div>
+                        <div class="stat-card orange-card">
+                            <div class="stat-icon">💳</div>
+                            <div class="stat-label">To'lovlar</div>
+                            <div class="stat-value" id="mol-payments">0</div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid mb-24">
+                        <!-- Debitor qo'shish -->
+                        <div class="card">
+                            <div class="card-header"><div><div class="card-title">📥 Debitor qo'shish</div><div class="card-subtitle">Bizga qarzdor bo'lganlar</div></div></div>
+                            <div class="f-label">Firma</div>
+                            <div style="display:flex;gap:8px;margin-bottom:12px">
+                                <input class="f-input" id="dbt-firma" placeholder="Firma nomi" list="firms-list" style="margin-bottom:0;flex:1">
+                                <button class="btn btn-outline" style="padding:0 12px; flex-shrink:0" title="Yangi firma qo'shish" onclick="App.promptNewFirm('dbt-firma')">➕</button>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div><div class="f-label">Summa</div><input class="f-input" id="dbt-summa" placeholder="0" type="text" inputmode="decimal" oninput="App.onNumberInput(this)"></div>
+                                <div><div class="f-label">Muddati</div><input class="f-input" id="dbt-muddati" type="date"></div>
+                            </div>
+                                    <div class="f-label" data-i18n="izoh">Izoh</div><input class="f-input" id="dbt-izoh" data-i18n-ph="ixtiyoriy" placeholder="Ixtiyoriy...">
+                            <button class="btn btn-green btn-full" onclick="Moliya.addDebtor()">DEBITOR QO'SHISH</button>
+                            <div class="success-msg" id="dbt-msg"></div>
+                        </div>
+                        <!-- Kreditor qo'shish -->
+                        <div class="card">
+                            <div class="card-header"><div><div class="card-title">📤 Kreditor qo'shish</div><div class="card-subtitle">Biz qarzdor bo'lganmiz</div></div></div>
+                            <div class="f-label">Firma</div>
+                            <div style="display:flex;gap:8px;margin-bottom:12px">
+                                <input class="f-input" id="crd-firma" placeholder="Firma nomi" list="firms-list" style="margin-bottom:0;flex:1">
+                                <button class="btn btn-outline" style="padding:0 12px; flex-shrink:0" title="Yangi firma qo'shish" onclick="App.promptNewFirm('crd-firma')">➕</button>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div><div class="f-label">Summa</div><input class="f-input" id="crd-summa" placeholder="0" type="text" inputmode="decimal" oninput="App.onNumberInput(this)"></div>
+                                <div><div class="f-label">Muddati</div><input class="f-input" id="crd-muddati" type="date"></div>
+                            </div>
+                                    <div class="f-label" data-i18n="izoh">Izoh</div><input class="f-input" id="crd-izoh" data-i18n-ph="ixtiyoriy" placeholder="Ixtiyoriy...">
+                            <button class="btn btn-red btn-full" onclick="Moliya.addCreditor()">KREDITOR QO'SHISH</button>
+                            <div class="success-msg" id="crd-msg"></div>
+                        </div>
+                    </div>
+
+                    <!-- Debitorlar jadvali -->
+                    <div class="card mb-24">
+                        <div class="card-header"><div><div class="card-title">📋 Debitorlar ro'yxati</div></div></div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Firma</th><th>Summa</th><th>To'langan</th><th>Qoldiq</th><th>Sana</th><th>Muddat</th><th>Amal</th></tr></thead>
+                                <tbody id="debtors-rows"><tr><td colspan="7" class="empty-state"><div class="empty-state-text">Debitorlar yo'q</div></td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Kreditorlar jadvali -->
+                    <div class="card mb-24">
+                        <div class="card-header"><div><div class="card-title">📋 Kreditorlar ro'yxati</div></div></div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Firma</th><th>Summa</th><th>To'langan</th><th>Qoldiq</th><th>Sana</th><th>Muddat</th><th>Amal</th></tr></thead>
+                                <tbody id="creditors-rows"><tr><td colspan="7" class="empty-state"><div class="empty-state-text">Kreditorlar yo'q</div></td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== ADMIN TAB ===== -->
+                <div class="tab-panel" id="tab-admin">
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <div><div class="card-title">👑 Admin Panel</div><div class="card-subtitle">Foydalanuvchilarni boshqarish</div></div>
+                            <div style="display:flex;gap:8px">
+                                <button class="btn btn-primary btn-sm" onclick="Admin.showAddUser()">+ Yangi Foydalanuvchi</button>
+                                <button class="btn btn-green btn-sm" onclick="Admin.saveAllChanges()">💾 Barchasini Saqlash</button>
+                            </div>
+                        </div>
+                        <div class="user-mgmt-card" id="admin-users-grid"></div>
+                    </div>
+                    <div class="card" id="add-user-card" style="display:none">
+                        <div class="card-header"><div class="card-title">Yangi Foydalanuvchi</div></div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:12px;align-items:end">
+                            <div><div class="f-label">Login</div><input class="f-input" id="new-user-login" placeholder="login" style="margin-bottom:0"></div>
+                            <div><div class="f-label">Parol</div><input class="f-input" id="new-user-pass" placeholder="parol" style="margin-bottom:0"></div>
+                            <div><div class="f-label">Telegram ID</div><input class="f-input" id="new-user-tgid" placeholder="123456789" style="margin-bottom:0"></div>
+                            <div><div class="f-label">💰 Tarif</div><select class="f-select" id="new-user-tarif" style="margin-bottom:0"><option value="free">Free</option><option value="pro">⭐ Pro</option><option value="pro+">💎 Pro+</option></select></div>
+                            <div><div class="f-label">👤 Rol</div><select class="f-select" id="new-user-role" style="margin-bottom:0"><option value="user">👤 Oddiy</option><option value="sotuvchi">🛒 Sotuvchi</option><option value="skladchi">📦 Skladchi</option><option value="prorab">✅ Prorab</option><option value="snabjenec">🚚 Snabjenec</option><option value="kassir">💰 Kassir</option><option value="boshliq">🏛 Boshliq</option><option value="admin">👑 Admin</option><option value="owner">🔐 Owner</option></select></div>
+                        </div>
+                        <div style="margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;font-size:12px">
+                            <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="new-user-can-assign"> 🗂️ Zayavka biriktirish huquqi (tartiblovchi)</label>
+                            <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="new-user-can-kirim"> 📦 Kirim/Chiqim sahifasiga kirish</label>
+                        </div>
+                        <div style="margin-top:16px;display:flex;gap:8px">
+                            <button class="btn btn-primary btn-sm" onclick="Admin.addUser()">SAQLASH</button>
+                            <button class="btn btn-outline btn-sm" onclick="document.getElementById('add-user-card').style.display='none'">BEKOR</button>
+                        </div>
+                        <div class="success-msg" id="add-user-msg"></div>
+                    </div>
+                    <div class="card mt-16">
+                        <div class="card-header"><div><div class="card-title">📊 Tizim Statistikasi</div></div></div>
+                        <div class="stats-grid" style="margin-bottom:0">
+                            <div class="stat-card accent"><div class="stat-icon">👥</div><div class="stat-label">Foydalanuvchilar</div><div class="stat-value" id="admin-total-users">0</div></div>
+                            <div class="stat-card green-card"><div class="stat-icon">✅</div><div class="stat-label">Aktiv</div><div class="stat-value" id="admin-active-users">0</div></div>
+                            <div class="stat-card orange-card"><div class="stat-icon">⭐</div><div class="stat-label">Pro / Pro+</div><div class="stat-value" id="admin-paid-users">0</div></div>
+                            <div class="stat-card red-card"><div class="stat-icon">📝</div><div class="stat-label">Jami Yozuvlar</div><div class="stat-value" id="admin-total-records">0</div></div>
+                        </div>
+                    </div>
+
+                    <!-- ===== TELEGRAM BOTLAR ===== -->
+                    <div class="card mt-16">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">🤖 Telegram Botlar</div>
+                                <div class="card-subtitle">BotFather'dan olingan token va kirish kodi orqali bot qo'shing</div>
+                            </div>
+                            <div style="display:flex;gap:8px">
+                                <button class="btn btn-primary btn-sm" onclick="Admin.showAddBot()">+ Yangi Bot</button>
+                                <button class="btn btn-outline btn-sm" onclick="Admin.loadBots()">🔄 Yangilash</button>
+                            </div>
+                        </div>
+                        <div id="admin-bots-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px"></div>
+                    </div>
+
+                    <div class="card mt-16" id="add-bot-card" style="display:none">
+                        <div class="card-header"><div class="card-title">Yangi Telegram Bot</div></div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end">
+                            <div><div class="f-label">Bot Nomi</div><input class="f-input" id="new-bot-name" placeholder="OmborPro Bot" style="margin-bottom:0"></div>
+                            <div><div class="f-label">Kirish Kodi (foydalanuvchilarga)</div><input class="f-input" id="new-bot-code" placeholder="masalan: 1234" style="margin-bottom:0"></div>
+                            <div style="grid-column:1/-1"><div class="f-label">Bot Token (BotFather)</div><input class="f-input" id="new-bot-token" placeholder="123456789:ABC-DEF..." style="margin-bottom:0;font-family:monospace"></div>
+                        </div>
+                        <div style="margin-top:16px;display:flex;gap:8px">
+                            <button class="btn btn-primary btn-sm" onclick="Admin.addBot()">SAQLASH VA ISHGA TUSHIRISH</button>
+                            <button class="btn btn-outline btn-sm" onclick="document.getElementById('add-bot-card').style.display='none'">BEKOR</button>
+                        </div>
+                        <div class="success-msg" id="add-bot-msg"></div>
+                        <div style="margin-top:12px;padding:12px;background:var(--bg-secondary);border-radius:8px;font-size:12px;color:var(--text-secondary)">
+                            ℹ️ <b>Yo'riqnoma:</b> @BotFather'da yangi bot yarating, tokenni shu yerga kiriting.
+                            Foydalanuvchilar botga <code>/start</code> berib, kirish kodini kiritadi va o'z OmborPro login'ini bog'laydi.
+                        </div>
+                    </div>
+
+                    <!-- ===== TEKIN FOYDALANUVCHILAR (faqat super admin: orgSchema yo'q) ===== -->
+                    <div class="card mt-16" id="free-users-section" style="display:none">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">🆓 Tekin Foydalanuvchilar</div>
+                                <div class="card-subtitle">Trial va Free tarifda foydalanayotgan barcha kompaniyalar</div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="FreeUsers.load()">🔄 Yangilash</button>
+                        </div>
+                        <div id="free-users-body">
+                            <div style="text-align:center;padding:24px;color:var(--text-secondary);font-size:14px">Yuklanmoqda...</div>
+                        </div>
+                    </div>
+
+                    <!-- Tarif yangilash modal -->
+                    <div id="upgrade-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;align-items:center;justify-content:center">
+                        <div style="background:var(--bg-card);border-radius:16px;padding:28px;width:360px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,0.4)">
+                            <div style="font-size:18px;font-weight:700;margin-bottom:6px">Tarif o'zgartirish</div>
+                            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:20px" id="upgrade-modal-info">—</div>
+                            <div class="f-label">Yangi tarif</div>
+                            <select class="f-select" id="upgrade-modal-plan" style="margin-bottom:20px">
+                                <option value="trial">🆓 Trial (Free)</option>
+                                <option value="pro">⭐ Pro</option>
+                                <option value="pro+">💎 Pro+</option>
+                            </select>
+                            <div style="display:flex;gap:8px">
+                                <button class="btn btn-primary btn-sm" style="flex:1" onclick="FreeUsers.confirmUpgrade()">SAQLASH</button>
+                                <button class="btn btn-outline btn-sm" style="flex:1" onclick="FreeUsers.closeModal()">BEKOR</button>
+                            </div>
+                            <div class="success-msg" id="upgrade-modal-msg" style="margin-top:10px"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== MIN QOLDIQ TAB ===== -->
+                <div class="tab-panel" id="tab-minqoldiq">
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title" data-i18n="minQoldiqLimit">📉 Minimum Qoldiq Limitlari</div>
+                                <div class="card-subtitle" data-i18n="minQoldiqSubtitle">Mahsulot qoldig'i bu limitdan pastga tushganda ogohlantirish beradi</div>
+                            </div>
+                            <select class="f-select" id="minq-obyekt-filter" onchange="MinQoldiq.render()" style="margin-bottom:0;min-width:160px">
+                                <option value="Barchasi" data-i18n="barchasi">Barchasi</option>
+                            </select>
+                        </div>
+                        <div style="display:flex; gap:8px; margin-bottom:16px; align-items:center;">
+                            <input class="f-input" id="minq-search" placeholder="Mahsulot qidirish..." data-i18n="mahsulotQidirish" style="margin-bottom:0; flex:1;" oninput="MinQoldiq.render()">
+                            <label style="display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer; padding: 0 8px;">
+                                <input type="checkbox" id="minq-only-red" onchange="MinQoldiq.render()" style="width:auto; margin:0;">
+                                <span style="color:var(--red); font-weight:600;">Faqat kamayganlar</span>
+                            </label>
+                        </div>
+                        <div id="minq-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+                </div>
+
+                <!-- ===== ZAYAVKA TAB (3 views) ===== -->
+                <div class="tab-panel" id="tab-zayavka">
+
+                    <!-- VIEW 1: HUB (landing) -->
+                    <div class="zyv-view" id="zyv-view-hub">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:1200px;margin:30px auto">
+                            <div class="card zyv-hub-card" onclick="Zayavka.showView('new')" style="cursor:pointer;padding:28px;text-align:center;transition:all 0.2s">
+                                <div style="font-size:56px;margin-bottom:10px">📝</div>
+                                <div style="font-size:20px;font-weight:700;margin-bottom:8px">Yangi zayavka berish</div>
+                                <div style="color:var(--text-secondary);font-size:13px" data-i18n="zayavkaSubtitle">Buyurtma tayyorlash — bir nechta mahsulot</div>
+                                <button class="btn btn-primary" style="margin-top:16px;width:100%" data-i18n="berish">➕ BERISH</button>
+                            </div>
+                            <div class="card zyv-hub-card" onclick="Zayavka.showView('status')" style="cursor:pointer;padding:28px;text-align:center;transition:all 0.2s">
+                                <div style="font-size:56px;margin-bottom:10px">📋</div>
+                                <div style="font-size:20px;font-weight:700;margin-bottom:8px">Zayavka statusi</div>
+                                <div style="color:var(--text-secondary);font-size:13px">Berilgan buyurtmalar holati</div>
+                                <div style="margin-top:14px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap">
+                                    <span id="zyv-hub-pending" style="background:#f59e0b22;color:#f59e0b;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600">⏳ 0</span>
+                                    <span id="zyv-hub-keldi" style="background:#10b98122;color:#10b981;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600">✅ 0</span>
+                                    <span id="zyv-hub-kelmadi" style="background:#ef444422;color:#ef4444;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600">❌ 0</span>
+                                </div>
+                                <button class="btn btn-outline" style="margin-top:14px;width:100%">📋 KO'RISH</button>
+                            </div>
+                            <div class="card zyv-hub-card" id="zyv-hub-jurnal-card" onclick="Zayavka.showView('jurnal')" style="cursor:pointer;padding:28px;text-align:center;transition:all 0.2s;border:2px solid var(--accent)">
+                                <div style="font-size:56px;margin-bottom:10px">📦</div>
+                                <div style="font-size:20px;font-weight:700;margin-bottom:8px">Zayavka Jurnal</div>
+                                <div style="color:var(--text-secondary);font-size:13px">Snabjenec keltirgan, omborga prixod kutilmoqda</div>
+                                <div style="margin-top:14px">
+                                    <span id="zyv-hub-jurnal-count" style="background:linear-gradient(135deg,#3b82f6,#60a5fa);color:#fff;padding:6px 16px;border-radius:8px;font-size:14px;font-weight:700">📥 0 ta kutilmoqda</span>
+                                </div>
+                                <button class="btn btn-primary" style="margin-top:14px;width:100%;background:linear-gradient(135deg,#3b82f6,#60a5fa)">📥 PRIXOD QILISH</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 2: NEW (multi-item form) -->
+                    <div class="zyv-view" id="zyv-view-new" style="display:none">
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+                            <button class="btn btn-outline btn-sm" onclick="Zayavka.showView('hub')">← Orqaga</button>
+                            <h2 style="margin:0;font-size:18px">📝 Yangi zayavka berish</h2>
+                        </div>
+
+                        <div class="form-card">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+                                <div>
+                                    <div class="f-label">Sana</div>
+                                    <input class="f-input" id="zyv-sana" style="margin-bottom:0">
+                                </div>
+                                <div>
+                                    <div class="f-label">Obyekt</div>
+                                    <select class="f-select" id="zyv-obyekt" style="margin-bottom:0" onchange="Zayavka.onObyektChange()"></select>
+                                </div>
+                            </div>
+
+                            <!-- Obyekt manzili va lokatsiya -->
+                            <div id="zyv-obyekt-manzil" class="zyv-manzil" style="display:none"></div>
+
+                            <!-- To'lov hisob raqami (obyektga bog'langan) -->
+                            <div id="zyv-schot-block" style="display:none;margin-bottom:16px">
+                                <div class="f-label">💳 To'lov hisob raqami</div>
+                                <select class="f-select" id="zyv-schot" style="margin-bottom:8px" onchange="Zayavka.renderSchotDetails()"></select>
+                                <div id="zyv-schot-details" style="font-size:12px;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px;display:none"></div>
+                            </div>
+
+                            <div class="f-label mt-16" style="margin-bottom:12px">Mahsulotlar</div>
+                            <div id="zyv-rows"></div>
+                            <button class="btn btn-outline btn-sm mb-16" onclick="Zayavka.addRow()">+ Mahsulot qatorini qo'shish</button>
+
+                            <div class="f-label">Umumiy izoh</div>
+                            <input class="f-input" id="zyv-izoh" data-i18n-ph="ixtiyoriy" placeholder="Ixtiyoriy...">
+
+                            <button class="btn btn-primary btn-full" onclick="Zayavka.submitAll()">📝 ZAYAVKA YUBORISH</button>
+                            <div class="success-msg" id="zyv-msg"></div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 3: STATUS (list) -->
+                    <div class="zyv-view" id="zyv-view-status" style="display:none">
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+                            <button class="btn btn-outline btn-sm" onclick="Zayavka.showView('hub')">← Orqaga</button>
+                            <h2 style="margin:0;font-size:18px">📋 Zayavka statusi</h2>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">📋 Zayavkalar</div>
+                                    <div class="card-subtitle" id="zyv-count">0 ta</div>
+                                </div>
+                                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                    <select class="f-select" id="zyv-filter-status" onchange="Zayavka.render()" style="margin-bottom:0;min-width:150px">
+                                        <option value="">Barchasi</option>
+                                        <option value="pending" selected>⏳ Kutilmoqda</option>
+                                        <option value="keldi">✅ Keldi</option>
+                                        <option value="kelmadi">❌ Kelmadi</option>
+                                    </select>
+                                    <select class="f-select" id="zyv-filter-obyekt" onchange="Zayavka.render()" style="margin-bottom:0;min-width:140px"></select>
+                                    <button class="btn btn-outline btn-sm" onclick="Zayavka.load()">🔄</button>
+                                    <button class="btn btn-sm" id="zyv-tg-send-btn" onclick="Zayavka.sendToTelegram()" style="background:#0088cc;color:white;border:none" title="Joriy ko'rinishdagi biriktirilgan zayavkalarni Telegram bot orqali snabjenec'larga yuborish">📤 Telegram'ga yuborish</button>
+                                </div>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Sana</th>
+                                            <th>Mahsulot</th>
+                                            <th>Miqdor</th>
+                                            <th>Obyekt</th>
+                                            <th>💳 Schot</th>
+                                            <th>Tomon</th>
+                                            <th>Operator</th>
+                                            <th>Status</th>
+                                            <th>Biriktirilgan</th>
+                                            <th>Amal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="zyv-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 4: ZAYAVKA JURNAL (skladchi prixod qiladi) -->
+                    <div class="zyv-view" id="zyv-view-jurnal" style="display:none">
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+                            <button class="btn btn-outline btn-sm" onclick="Zayavka.showView('hub')">← Orqaga</button>
+                            <h2 style="margin:0;font-size:18px">📦 Zayavka Jurnal</h2>
+                            <span style="font-size:12px;color:var(--text-secondary)">Snabjenec keltirgan mahsulotlar — omborga qabul qilish kerak</span>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">📥 Prixod kutilayotganlar</div>
+                                    <div class="card-subtitle"><span id="zyv-jurnal-count">0</span> ta zayavka</div>
+                                </div>
+                                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                    <select class="f-select" id="zyv-jurnal-filter-obyekt" onchange="Zayavka.renderJurnal()" style="margin-bottom:0;min-width:150px">
+                                        <option value="">🏢 Barcha obyektlar</option>
+                                    </select>
+                                    <select class="f-select" id="zyv-jurnal-filter-snab" onchange="Zayavka.renderJurnal()" style="margin-bottom:0;min-width:150px">
+                                        <option value="">👤 Barcha snabjenec</option>
+                                    </select>
+                                    <button class="btn btn-primary" id="zyv-jurnal-prixod-btn" onclick="Zayavka.openPrixodModal()" disabled>
+                                        📥 Prixod qilish (<span id="zyv-jurnal-selected">0</span>)
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:36px"><input type="checkbox" id="zyv-jurnal-checkall" onchange="Zayavka.toggleAllJurnal(this)"></th>
+                                            <th>#</th>
+                                            <th>Sana</th>
+                                            <th>Mahsulot</th>
+                                            <th>Miqdor</th>
+                                            <th>Narx</th>
+                                            <th>Summa</th>
+                                            <th>Obyekt</th>
+                                            <th>Tomon</th>
+                                            <th>Snabjenec</th>
+                                            <th>Holat</th>
+                                            <th>Amallar</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="zyv-jurnal-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PRIXOD MODAL (Zayavka → Jurnal) -->
+                    <div id="zpx-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:9999;justify-content:center;align-items:center;">
+                        <div style="background:var(--bg-card);width:90%;max-width:800px;border-radius:12px;padding:20px;max-height:90vh;display:flex;flex-direction:column;">
+                            <div class="flex-between mb-16">
+                                <h3 style="margin:0">📥 Zayavkalarni Prixod Qilish</h3>
+                                <button class="btn btn-outline btn-sm" onclick="Zayavka.closePrixodModal()">✕ Yopish</button>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+                                <div><div class="f-label">Sana</div><input type="date" class="f-input" id="zpx-sana"></div>
+                                <div>
+                                    <div class="f-label">Tomon (Yetkazib beruvchi)</div>
+                                    <input class="f-input" id="zpx-tomon" list="zpx-firms-list" placeholder="Firma nomi...">
+                                    <datalist id="zpx-firms-list"></datalist>
+                                </div>
+                            </div>
+                            <div style="flex:1;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:12px;">
+                                <div id="zpx-items" style="display:flex;flex-direction:column;gap:8px;"></div>
+                            </div>
+                            <div class="f-label">Izoh</div>
+                            <input class="f-input" id="zpx-izoh" placeholder="Umumiy izoh...">
+                            <div style="margin-top:10px;padding:10px;background:var(--bg-input);border-radius:8px;border:1px dashed var(--border)">
+                                <div class="f-label" style="margin-bottom:6px;font-size:12px">📷 Nakladnoy rasmi (ixtiyoriy)</div>
+                                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                                    <label style="cursor:pointer;display:flex;align-items:center;gap:6px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:13px">
+                                        📁 Rasm tanlash
+                                        <input type="file" id="zpx-nakladnoy-photo" accept="image/*" style="display:none" onchange="Zayavka.onNakladnoyPhotoSelected(this)">
+                                    </label>
+                                    <span id="zpx-photo-status" style="font-size:12px;color:var(--text-muted)">Tanlanmagan</span>
+                                </div>
+                            </div>
+                            <div class="flex-between mt-16">
+                                <div style="font-size:18px;font-weight:700">Jami: <span id="zpx-total" style="color:var(--green)">0 so'm</span></div>
+                                <button class="btn btn-green" id="zpx-save-btn" onclick="Zayavka.savePrixod()">✅ PRIXOD QILISH</button>
+                            </div>
+                            <div id="zpx-msg" class="success-msg mt-16"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ===== RASXOT TAB ===== -->
+                <div class="tab-panel" id="tab-rasxot">
+                    <div id="rasxot-container"></div>
+                </div>
+
+                <!-- ===== SOTUV TAB ===== -->
+                <div class="tab-panel" id="tab-sotuv" style="display:none">
+                    <div id="sotuv-container"></div>
+                </div>
+
+                <!-- ===== ORDERS TAB ===== -->
+                <div class="tab-panel" id="tab-orders">
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">📦 Buyurtmalar</div>
+                                <div class="card-subtitle">Landing sahifadan kelgan obuna so'rovlari</div>
+                            </div>
+                            <div style="display:flex;gap:8px;align-items:center">
+                                <select class="f-select" id="orders-status-filter" onchange="Orders.load()" style="margin-bottom:0;width:auto;font-size:12px">
+                                    <option value="">Barcha holat</option>
+                                    <option value="new">Yangi</option>
+                                    <option value="contacted">Bog'lanildi</option>
+                                    <option value="paid">To'langan</option>
+                                    <option value="activated">Faollashtirildi</option>
+                                    <option value="cancelled">Bekor qilindi</option>
+                                </select>
+                                <button class="btn btn-sm btn-outline" onclick="Orders.load()">🔄 Yangilash</button>
+                            </div>
+                        </div>
+                        <div id="orders-list-wrap" style="overflow-x:auto">
+                            <table class="data-table" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Sana</th>
+                                        <th>Ism</th>
+                                        <th>Email</th>
+                                        <th>Telefon</th>
+                                        <th>Kompaniya</th>
+                                        <th>Tarif</th>
+                                        <th>Holat</th>
+                                        <th>Amallar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-tbody"></tbody>
+                            </table>
+                        </div>
+                        <div id="orders-empty" style="display:none;text-align:center;padding:40px 0;color:var(--text-muted);font-size:14px">
+                            Hozircha buyurtmalar yo'q
+                        </div>
+                    </div>
+
+                    <!-- Activate order modal -->
+                    <div id="order-activate-card" class="card" style="display:none;max-width:600px">
+                        <div class="card-header">
+                            <div class="card-title">✅ Buyurtmani faollashtirish</div>
+                            <button class="btn btn-sm btn-outline" onclick="Orders.closeActivate()">✕</button>
+                        </div>
+                        <div id="order-activate-info" style="background:var(--bg-secondary);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;font-size:13px;color:var(--text-secondary)"></div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+                            <div>
+                                <div class="f-label">Login *</div>
+                                <input class="f-input" id="activate-login" placeholder="user_login" style="margin-bottom:0">
+                            </div>
+                            <div>
+                                <div class="f-label">Parol *</div>
+                                <input class="f-input" id="activate-password" placeholder="kuchli_parol123" style="margin-bottom:0">
+                            </div>
+                        </div>
+                            <div class="f-label" data-i18n="obyektIxtiyoriy">Obyekt (ixtiyoriy)</div>
+                        <input class="f-input" id="activate-obyekt" placeholder="Barchasi" style="margin-bottom:16px">
+                        <div style="display:flex;gap:8px">
+                            <button class="btn btn-primary btn-sm" onclick="Orders.activate()">✅ Faollashtirish va Email yuborish</button>
+                            <button class="btn btn-outline btn-sm" onclick="Orders.closeActivate()">Bekor</button>
+                        </div>
+                        <div id="activate-msg" class="success-msg" style="margin-top:10px"></div>
+                    </div>
+                </div>
+
+                <!-- ===== BANK TAB ===== -->
+                <div class="tab-panel" id="tab-bank">
+                    <!-- BANK HUB -->
+                    <div id="bank-view-hub">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:1200px;margin:30px auto">
+                            <div class="card zyv-hub-card" onclick="Bank.showView('upload')" style="cursor:pointer;padding:28px;text-align:center;transition:all 0.2s">
+                                <div style="font-size:56px;margin-bottom:10px">📤</div>
+                                <div style="font-size:20px;font-weight:700;margin-bottom:8px">Exeldan yuklash</div>
+                                <div style="color:var(--text-secondary);font-size:13px">Bank XLS faylini yuklash va ko'rish</div>
+                                <button class="btn btn-primary" style="margin-top:16px;width:100%">📥 YUKLASH</button>
+                            </div>
+                            <div class="card zyv-hub-card" onclick="Bank.showView('sverka')" style="cursor:pointer;padding:28px;text-align:center;transition:all 0.2s">
+                                <div style="font-size:56px;margin-bottom:10px">🔍</div>
+                                <div style="font-size:20px;font-weight:700;margin-bottom:8px">Aks Sverka</div>
+                                <div style="color:var(--text-secondary);font-size:13px">INN bo'yicha firmalar bilan solishtirish</div>
+                                <div style="margin-top:14px">
+                                    <span id="bank-hub-total" style="background:var(--accent-dim);color:var(--accent-light);padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600">📊 0 ta yozuv</span>
+                                </div>
+                                <button class="btn btn-outline" style="margin-top:14px;width:100%">🔍 KO'RISH</button>
+                            </div>
+                            <div class="card zyv-hub-card" onclick="Bank.showView('jurnal')" style="cursor:pointer;padding:28px;text-align:center;transition:all 0.2s;border:2px solid var(--accent)">
+                                <div style="font-size:56px;margin-bottom:10px">📋</div>
+                                <div style="font-size:20px;font-weight:700;margin-bottom:8px">Bank Jurnal</div>
+                                <div style="color:var(--text-secondary);font-size:13px">Yuklangan barcha bank yozuvlari</div>
+                                <button class="btn btn-primary" style="margin-top:16px;width:100%;background:linear-gradient(135deg,#3b82f6,#60a5fa)">📋 KO'RISH</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BANK: UPLOAD VIEW -->
+                    <div id="bank-view-upload" style="display:none">
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+                            <button class="btn btn-outline btn-sm" onclick="Bank.showView('hub')">← Orqaga</button>
+                            <h2 style="margin:0;font-size:18px">📤 Bank Exeldan Yuklash</h2>
+                        </div>
+                        <div class="card mb-24">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">📥 XLS Faylni Yuklang</div>
+                                    <div class="card-subtitle">Bankdan kelgan XLS faylni tanlang</div>
+                                </div>
+                            </div>
+                            <div style="padding:0">
+                                <label id="bank-drop-zone" style="display:block;border:2px dashed var(--border);border-radius:10px;padding:32px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:12px;background:var(--bg-input)"
+                                    ondragover="event.preventDefault();this.style.borderColor='var(--accent)';this.style.background='rgba(99,102,241,0.06)'"
+                                    ondragleave="this.style.borderColor='var(--border)';this.style.background='var(--bg-input)'"
+                                    ondrop="event.preventDefault();this.style.borderColor='var(--border)';this.style.background='var(--bg-input)';document.getElementById('bank-file-input').files=event.dataTransfer.files;Bank.onBankFileSelected()">
+                                    <div style="font-size:36px;margin-bottom:8px">📂</div>
+                                    <div style="font-weight:600;margin-bottom:4px">XLS/XLSX faylini shu yerga tashlang</div>
+                                    <div style="font-size:12px;color:var(--text-muted)">yoki pastdagi tugmani bosib tanlang</div>
+                                    <input type="file" id="bank-file-input" accept=".xls,.xlsx" style="display:none" onchange="Bank.onBankFileSelected()">
+                                </label>
+                                <div id="bank-file-name" style="font-size:13px;color:var(--text-muted);margin-bottom:10px;display:none"></div>
+                                <div style="display:flex;gap:8px">
+                                    <label class="btn btn-outline" style="cursor:pointer" for="bank-file-input">📁 Fayl tanlash</label>
+                                    <button class="btn btn-primary" onclick="Bank.parseFile()" id="bank-parse-btn" style="display:none">📊 O'qish va Davom etish</button>
+                                </div>
+                            </div>
+                            <div id="bank-mapping-builder" style="display:none">
+                                <div class="divider"></div>
+                                <div class="card-title" style="margin:16px 0 12px">🧭 Ustunlarni qo'lda tanlash</div>
+                                <div style="color:var(--text-secondary);font-size:13px;margin-bottom:16px">
+                                    Bank faylida ustunlar joyi o'zgarib turishi mumkin. Avval kerakli ustunlarni tanlang, keyin tizim yozuvlarni parse qiladi.
+                                </div>
+                                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">
+                                    <div>
+                                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px">Header qatori</label>
+                                        <select id="bank-map-header-row" class="f-select" onchange="Bank.renderMappingPreview()"></select>
+                                    </div>
+                                    <div>
+                                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px">Sana</label>
+                                        <select id="bank-map-sana" class="f-select"></select>
+                                    </div>
+                                    <div>
+                                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px">Dok raqam</label>
+                                        <select id="bank-map-doc" class="f-select"></select>
+                                    </div>
+                                    <div>
+                                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px">Summa</label>
+                                        <select id="bank-map-summa" class="f-select"></select>
+                                    </div>
+                                    <div>
+                                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px">Ma'lumot</label>
+                                        <select id="bank-map-info" class="f-select"></select>
+                                    </div>
+                                    <div>
+                                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px">Kontragent</label>
+                                        <select id="bank-map-kontragent" class="f-select"></select>
+                                    </div>
+                                    <div>
+                                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px">INN</label>
+                                        <select id="bank-map-inn" class="f-select"></select>
+                                    </div>
+                                    <div>
+                                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px">Ma'lumot boshlanish qatori</label>
+                                        <select id="bank-map-data-start" class="f-select"></select>
+                                    </div>
+                                </div>
+                                <div class="table-wrap" style="max-height:260px;overflow:auto;margin-bottom:16px">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Qator</th>
+                                                <th>Preview</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="bank-mapping-preview"></tbody>
+                                    </table>
+                                </div>
+                                <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
+                                    <button class="btn btn-primary" onclick="Bank.applyColumnMapping()">🧩 Ustunlar bilan o'qish</button>
+                                    <button class="btn btn-outline" onclick="Bank.cancelPreview()">Bekor qilish</button>
+                                </div>
+                            </div>
+                            <div id="bank-preview" style="display:none">
+                                <div class="divider"></div>
+                                <div class="card-title" style="margin-bottom:12px">📋 Ko'rib chiqish (<span id="bank-preview-count">0</span> ta yozuv)</div>
+                                <div class="table-wrap" style="max-height:500px;overflow-y:auto">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Sana</th>
+                                                <th>Dok №</th>
+                                                <th>Summa</th>
+                                                <th>Ma'lumot</th>
+                                                <th>Kontragent</th>
+                                                <th>INN</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="bank-preview-rows"></tbody>
+                                    </table>
+                                </div>
+                                <div style="margin-top:16px;display:flex;gap:12px;align-items:center">
+                                    <button class="btn btn-green" onclick="Bank.confirmUpload()">✅ TASDIQLASH VA SAQLASH</button>
+                                    <button class="btn btn-outline" onclick="Bank.cancelPreview()">❌ Bekor qilish</button>
+                                    <span id="bank-upload-msg" class="success-msg"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BANK: SVERKA VIEW -->
+                    <div id="bank-view-sverka" style="display:none">
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+                            <button class="btn btn-outline btn-sm" onclick="Bank.showView('hub')">← Orqaga</button>
+                            <h2 style="margin:0;font-size:18px">🔍 Aks Sverka</h2>
+                        </div>
+                        <!-- Firma tanlash -->
+                        <div class="card mb-16">
+                            <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:end">
+                                <div>
+                                    <div class="f-label">Kontragent / Firma</div>
+                                    <input class="f-input" id="sv-firma-input" list="sv-firma-list" placeholder="Firma nomini kiriting..." style="margin-bottom:0" oninput="Bank.onSverkaFirmaInput()">
+                                    <datalist id="sv-firma-list"></datalist>
+                                </div>
+                                <div>
+                                    <div class="f-label">Davr boshlanishi</div>
+                                    <input type="date" class="f-input" id="sv-from" style="margin-bottom:0">
+                                </div>
+                                <div>
+                                    <div class="f-label">Davr tugashi</div>
+                                    <input type="date" class="f-input" id="sv-to" style="margin-bottom:0">
+                                </div>
+                                <div>
+                                    <button class="btn btn-primary" onclick="Bank.showAktSverka()" style="white-space:nowrap">🔍 Ko'rish</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Akt-sverka natijasi -->
+                        <div id="sv-result-area">
+                            <div style="text-align:center;padding:60px;color:var(--text-muted)">
+                                <div style="font-size:48px;margin-bottom:12px">🔍</div>
+                                <div>Firma tanlang va davrni belgilang, keyin "Ko'rish" tugmasini bosing</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BANK: JURNAL VIEW -->
+                    <div id="bank-view-jurnal" style="display:none">
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+                            <button class="btn btn-outline btn-sm" onclick="Bank.showView('hub')">← Orqaga</button>
+                            <h2 style="margin:0;font-size:18px">📋 Bank Jurnal</h2>
+                        </div>
+                        <div class="card mb-24">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">📋 Bank Yozuvlari</div>
+                                    <div class="card-subtitle" id="bank-jurnal-count">0 ta yozuv</div>
+                                </div>
+                                <div style="display:flex;gap:8px">
+                                    <input class="f-input" id="bank-jurnal-search" placeholder="Qidirish..." oninput="Bank.renderJurnal()" style="margin-bottom:0;width:180px;font-size:12px">
+                                    <button class="btn btn-outline btn-sm" onclick="Bank.loadData()">🔄 Yangilash</button>
+                                </div>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Sana</th>
+                                            <th>Dok №</th>
+                                            <th>Summa</th>
+                                            <th>Ma'lumot</th>
+                                            <th>Kontragent</th>
+                                            <th>INN</th>
+                                            <th>Amal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="bank-jurnal-rows"><tr><td colspan="8" class="empty-state"><div class="empty-state-text">Yuklanmoqda...</div></td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== SOZLAMALAR TAB ===== -->
+                <!-- PTO TAB -->
+                <div class="tab-panel" id="tab-prorab">
+                    <div id="prorab-jurnal-root"></div>
+                </div>
+                <div class="tab-panel" id="tab-zadanya">
+                    <div id="zadanya-root"></div>
+                </div>
+                <div class="tab-panel" id="tab-tolov">
+                    <div id="tolov-root"></div>
+                </div>
+                <div class="tab-panel" id="tab-pto">
+                    <div id="pto-root"></div>
+                </div>
+
+                <div class="tab-panel" id="tab-settings">
+
+                    <!-- ───── HUB VIEW ───── -->
+                    <div id="settings-view-hub">
+                        <!-- Yuqori 3 ta kichik karta: Tema / Til / Tizim -->
+                        <div class="settings-grid" style="margin-bottom:20px">
+                            <div class="card">
+                                <div class="card-title" style="margin-bottom:12px">🎨 <span data-i18n="tema">Tema</span></div>
+                                <div style="display:flex;gap:10px">
+                                    <button class="btn btn-sm" onclick="App.setTheme('dark')" id="btn-theme-dark" style="flex:1;background:var(--accent-dim);color:var(--accent-light);border:1px solid rgba(99,102,241,0.2)" data-i18n="qora">🌙 Qora</button>
+                                    <button class="btn btn-sm" onclick="App.setTheme('light')" id="btn-theme-light" style="flex:1;background:rgba(255,255,255,0.03);color:var(--text-secondary);border:1px solid var(--border)" data-i18n="oq">☀️ Oq</button>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-title" style="margin-bottom:12px">🌐 <span data-i18n="til">Til</span></div>
+                                <div style="display:flex;gap:10px">
+                                    <button class="btn btn-sm" onclick="App.setLang('uz')" id="btn-lang-uz" style="flex:1">O'zbekcha</button>
+                                    <button class="btn btn-sm" onclick="App.setLang('ru')" id="btn-lang-ru" style="flex:1">Русский</button>
+                                    <button class="btn btn-sm" onclick="App.setLang('en')" id="btn-lang-en" style="flex:1">English</button>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-title" style="margin-bottom:12px" data-i18n="tizim">ℹ️ Tizim</div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                                    <div>                    <div class="f-label" data-i18n="versiya">Versiya</div><div style="font-size:13px;font-weight:600;color:var(--accent-light)">v4.2</div></div>
+                                    <div><div class="f-label" data-i18n="backend">Backend</div><div style="font-size:13px;font-weight:600;color:var(--green)">Node.js</div></div>
+                                    <div><div class="f-label" data-i18n="foydalanuvchi">Foydalanuvchi</div><div style="font-size:13px;font-weight:600" id="settings-user">—</div></div>
+                                    <div><div class="f-label" data-i18n="daraja">Daraja</div><div style="font-size:14px;font-weight:700" id="premium-status">FREE</div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hub kartalar — bosib kirish -->
+                        <div class="card-title" style="margin:8px 0 12px;font-size:15px;color:var(--text-secondary)" data-i18n="boshqaruvBolimlari">📂 Boshqaruv bo'limlari</div>
+                        <div class="settings-hub-grid">
+                            <button class="hub-card" onclick="Settings.showSubPage('obyektlar')" id="hub-obyektlar" style="display:none">
+                                <div class="hub-icon">🏢</div>
+                                <div class="hub-title" data-i18n="obyektBoshqarish">Obyektlarni Boshqarish</div>
+                                <div class="hub-desc" data-i18n="hubDescObyekt">Obyektlar ro'yxati, qo'shish va o'chirish</div>
+                            </button>
+                            <button class="hub-card" onclick="Settings.showSubPage('telegram-upload')" id="hub-telegram-upload" style="display:none">
+                                <div class="hub-icon">📷</div>
+                                <div class="hub-title">Rasm Saqlash</div>
+                                <div class="hub-desc">Telegram guruh orqali mahsulot va nakladnoy rasmlari</div>
+                            </button>
+                            <button class="hub-card" onclick="Settings.showSubPage('storage')" id="hub-storage" style="display:none">
+                                <div class="hub-icon">💾</div>
+                                <div class="hub-title">Xotira (Storage)</div>
+                                <div class="hub-desc">Disk hajmi, kvota va qolgan mahsulot rasmlarini tozalash</div>
+                            </button>
+                            <button class="hub-card" onclick="Settings.showSubPage('katalog')">
+                                <div class="hub-icon">📚</div>
+                                <div class="hub-title" data-i18n="katalogBoshqarish">Mahsulotlar Katalogi</div>
+                                <div class="hub-desc" data-i18n="hubDescKatalog">Tovarlar, o'lchov birliklari, import/export</div>
+                            </button>
+                            <button class="hub-card" onclick="Settings.showSubPage('firmalar')">
+                                <div class="hub-icon">🏢</div>
+                                <div class="hub-title" data-i18n="firmalarBoshqarish">Firmalar va Kontragentlar</div>
+                                <div class="hub-desc" data-i18n="hubDescFirmalar">Firmalar bazasi, INN, telefon, manzil</div>
+                            </button>
+                            <button class="hub-card" onclick="Settings.showSubPage('schotlar')">
+                                <div class="hub-icon">💳</div>
+                                <div class="hub-title">Hisob raqamlari</div>
+                                <div class="hub-desc">To'lov yuridik shaxslari: INN, hisob raqami, bank, MFO</div>
+                            </button>
+                            <button class="hub-card" onclick="Settings.showSubPage('kassir')">
+                                <div class="hub-icon">💰</div>
+                                <div class="hub-title">Limitlar va ranglash</div>
+                                <div class="hub-desc">Limitlarni ranglash uchun sozlamalar</div>
+                            </button>
+                            <button class="hub-card" onclick="Settings.showSubPage('pto')" id="hub-pto">
+                                <div class="hub-icon">🔬</div>
+                                <div class="hub-title">PTO Sozlamalari</div>
+                                <div class="hub-desc">Normalar, limitlar, smeta import, amallar ruxsatlari</div>
+                            </button>
+                        </div>
+
+                       
+                    </div>
+
+                    <!-- ───── SUB: Kassir / Abyomchi ───── -->
+                    <div id="settings-view-kassir" style="display:none">
+                        <button class="btn btn-outline btn-sm" onclick="Settings.showHub()" style="margin-bottom:16px">← Orqaga</button>
+                        <div id="kassir-settings-content"></div>
+                    </div>
+
+                    <!-- ───── SUB: PTO Sozlamalari ───── -->
+                    <div id="settings-view-pto" style="display:none">
+                        <button class="btn btn-outline btn-sm" onclick="Settings.showHub()" style="margin-bottom:16px">← Orqaga</button>
+                        <div id="pto-settings-content">
+                            <div style="padding:30px;text-align:center;color:var(--text-muted)">⏳ Yuklanmoqda...</div>
+                        </div>
+                    </div>
+
+                    <!-- ───── SUB: Obyektlar ───── -->
+                    <div id="settings-view-obyektlar" style="display:none">
+                        <button class="btn btn-outline btn-sm" onclick="Settings.showHub()" style="margin-bottom:16px">← <span data-i18n="orqaga">Orqaga</span></button>
+                        <div class="card" id="admin-obyekt-section">
+                            <div class="card-title" style="margin-bottom:16px" data-i18n="obyektBoshqarish">🏢 Obyektlarni Boshqarish</div>
+                            <div style="display:flex; gap:8px; margin-bottom:16px">
+                                <input class="f-input" id="new-obyekt-name" placeholder="Yangi obyekt nomi..." data-i18n="yangiObyekt" style="margin-bottom:0; flex:1;">
+                                <button class="btn btn-green btn-sm" onclick="Settings.addObyekt()" data-i18n="qoshishBtn">QO'SHISH</button>
+                            </div>
+                            <div id="settings-obyektlar-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- ───── SUB: Omborlar ───── -->
+                    <div id="settings-view-omborlar" style="display:none">
+                        <button class="btn btn-outline btn-sm" onclick="Settings.showHub()" style="margin-bottom:16px">← <span data-i18n="orqaga">Orqaga</span></button>
+                        <div class="card" id="admin-ombor-section">
+                            <div class="card-title" style="margin-bottom:16px" data-i18n="omborBoshqarish">🏭 Omborlarni Boshqarish</div>
+                            <div style="display:flex; gap:8px; margin-bottom:16px">
+                                <input class="f-input" id="new-ombor-name" placeholder="Yangi ombor nomi..." data-i18n="yangiOmbor" style="margin-bottom:0; flex:1;">
+                                <button class="btn btn-green btn-sm" onclick="Settings.addOmbor()" data-i18n="qoshishBtn">QO'SHISH</button>
+                            </div>
+                            <div id="settings-omborlar-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- ───── SUB: Telegram Rasm Saqlash ───── -->
+                    <div id="settings-view-telegram-upload" style="display:none">
+                        <button class="btn btn-outline btn-sm" onclick="Settings.showHub()" style="margin-bottom:16px">← Orqaga</button>
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom:4px">📷 Rasm Saqlash Sozlamalari</div>
+                            <div style="font-size:12px;color:var(--text-muted);margin-bottom:20px">
+                                Mahsulot va nakladnoy rasmlari Telegram guruhingizga avtomatik yuklanadi.<br>
+                                Guruh <b>supergroup (topics/forumlar)</b> bo'lishi va bot guruhda <b>admin</b> bo'lishi kerak.
+                            </div>
+
+                            <!-- 1. Bot token -->
+                            <div style="display:grid;gap:14px;max-width:560px">
+                                <div>
+                                    <div class="f-label">Bot Token</div>
+                                    <div style="display:flex;gap:8px">
+                                        <input class="f-input" id="tg-bot-token" placeholder="1234567890:AAF..." style="margin-bottom:0;flex:1;font-family:monospace;font-size:12px">
+                                        <button class="btn btn-outline btn-sm" onclick="Settings.testTelegramBot()" style="white-space:nowrap">🔍 Tekshirish</button>
+                                    </div>
+                                    <div id="tg-bot-test-msg" style="font-size:12px;margin-top:4px;display:none"></div>
+                                </div>
+
+                                <!-- 2. Chat ID -->
+                                <div>
+                                    <div class="f-label">Guruh Chat ID</div>
+                                    <div style="display:flex;gap:8px">
+                                        <input class="f-input" id="tg-group-id" placeholder="-1001234567890" style="margin-bottom:0;flex:1">
+                                        <button class="btn btn-outline btn-sm" onclick="Settings.loadTelegramTopics()" style="white-space:nowrap">📋 Topiklar</button>
+                                    </div>
+                                    <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Chat ID ni olish: guruhga @getidsbot ni qo'shing yoki guruh ustiga bosib "Info" ni ko'ring</div>
+                                </div>
+
+                                <!-- 3. Topiklar ro'yxati -->
+                                <div id="tg-topics-area" style="display:none">
+                                    <div class="f-label">Guruh topiklari</div>
+                                    <div id="tg-topics-list" style="background:var(--bg-input);border:1px solid var(--border);border-radius:8px;overflow:hidden"></div>
+                                    <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Har bir topik yonidagi "Test" tugmasini bosing — bot o'sha topikga xabar yuboradi</div>
+                                </div>
+
+                                <!-- 4. Tanlangan topiklar -->
+                                <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:14px">
+                                    <div style="font-weight:600;font-size:13px;margin-bottom:12px">📌 Biriktirilgan topiklar</div>
+                                    <div style="display:grid;gap:10px">
+                                        <div>
+                                            <div class="f-label" style="font-size:11px">🔄 Transfer nakladnoy topigi (ID)</div>
+                                            <div style="display:flex;gap:8px;align-items:center">
+                                                <input class="f-input" id="tg-product-topic-id" placeholder="Masalan: 28" style="margin-bottom:0;width:140px">
+                                                <button class="btn btn-sm btn-outline" onclick="Settings.testTelegramTopic('product')" style="white-space:nowrap">🧪 Test</button>
+                                                <span id="tg-test-product-msg" style="font-size:12px;display:none"></span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="f-label" style="font-size:11px">📦 Nakladnoy rasmlari topigi (ID)</div>
+                                            <div style="display:flex;gap:8px;align-items:center">
+                                                <input class="f-input" id="tg-nakladnoy-topic-id" placeholder="Masalan: 45" style="margin-bottom:0;width:140px">
+                                                <button class="btn btn-sm btn-outline" onclick="Settings.testTelegramTopic('nakladnoy')" style="white-space:nowrap">🧪 Test</button>
+                                                <span id="tg-test-nakladnoy-msg" style="font-size:12px;display:none"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="tg-upload-msg" style="display:none;font-size:13px"></div>
+                                <button class="btn btn-primary" onclick="Settings.saveTelegramUploadSettings()">💾 Saqlash</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ───── SUB: Xotira (Storage) ───── -->
+                    <div id="settings-view-storage" style="display:none">
+                        <button class="btn btn-outline btn-sm" onclick="Settings.showHub()" style="margin-bottom:16px">← <span data-i18n="orqaga">Orqaga</span></button>
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom:4px">💾 Xotira (Storage)</div>
+                            <div style="font-size:12px;color:var(--text-muted);margin-bottom:20px">
+                                Rasmlar serverning o'z diskida saqlanadi. Bu yerda band qilingan hajmni ko'rasiz,
+                                kvotani sozlaysiz va kirim qilingan, lekin o'chmay qolgan mahsulot rasmlarini tozalaysiz.
+                            </div>
+
+                            <!-- Hajm ko'rsatkichi -->
+                            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:18px">
+                                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+                                    <div style="font-weight:600;font-size:14px" id="storage-usage-label">Band: —</div>
+                                    <div style="font-size:12px;color:var(--text-muted)" id="storage-files-label"></div>
+                                </div>
+                                <div style="background:var(--bg-input);border-radius:999px;height:14px;overflow:hidden">
+                                    <div id="storage-bar" style="height:100%;width:0%;background:var(--green,#22c55e);transition:width .4s ease;border-radius:999px"></div>
+                                </div>
+                                <div style="font-size:12px;color:var(--text-muted);margin-top:6px" id="storage-percent-label"></div>
+                            </div>
+
+                            <!-- Kvota -->
+                            <div style="max-width:420px;margin-bottom:24px">
+                                <div class="f-label">Kvota (GB)</div>
+                                <div style="display:flex;gap:8px;align-items:center">
+                                    <input class="f-input" id="storage-quota-input" type="number" min="1" step="1" placeholder="40" style="margin-bottom:0;width:140px">
+                                    <button class="btn btn-primary btn-sm" onclick="Settings.saveStorageQuota()">💾 Saqlash</button>
+                                    <span id="storage-quota-msg" style="font-size:12px;display:none"></span>
+                                </div>
+                            </div>
+
+                            <!-- Qolgan (yetim) mahsulot rasmlari -->
+                            <div style="border-top:1px solid var(--border);padding-top:16px">
+                                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+                                    <div>
+                                        <div style="font-weight:600;font-size:14px">🧹 Qolgan mahsulot rasmlari</div>
+                                        <div style="font-size:12px;color:var(--text-muted)" id="storage-orphans-summary">Kirim bo'lgan, lekin o'chmay qolgan vaqtinchalik rasmlar</div>
+                                    </div>
+                                    <div style="display:flex;gap:8px">
+                                        <button class="btn btn-outline btn-sm" onclick="Settings.loadStorageOrphans()">🔄 Yangilash</button>
+                                        <button class="btn btn-sm" onclick="Settings.deleteStorageOrphans(true)"
+                                            style="background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.4)">🗑️ Hammasini tozalash</button>
+                                    </div>
+                                </div>
+                                <div id="storage-orphans-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px"></div>
+                                <div style="margin-top:12px;display:none" id="storage-orphans-actions">
+                                    <button class="btn btn-sm" onclick="Settings.deleteStorageOrphans(false)"
+                                        style="background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.4)">🗑️ Belgilanganlarni o'chirish (<span id="storage-selected-count">0</span>)</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nakladnoy rasmlari tozalash -->
+                        <div class="card" style="margin-top:16px;border:1px solid rgba(239,68,68,0.25)">
+                            <div class="card-body">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                                    <div>
+                                        <div style="font-weight:600">🧾 Nakladnoy rasmlari</div>
+                                        <div style="font-size:12px;color:var(--text-muted)">Bazada yo'q (o'chirilgan) nakladnoy rasmlari — danger zone dan keyin qoladi</div>
+                                    </div>
+                                    <button class="btn btn-sm" onclick="Settings.deleteNakladnoyOrphans()"
+                                        style="background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.4)">🗑️ Tozalash</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ───── SUB: Katalog (Mahsulotlar) ───── -->
+                    <div id="settings-view-katalog" style="display:none">
+                        <button class="btn btn-outline btn-sm" onclick="Settings.showHub()" style="margin-bottom:16px">← <span data-i18n="orqaga">Orqaga</span></button>
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom:16px" data-i18n="katalogBoshqarish">📚 Katalog Boshqaruvi (Mahsulotlar)</div>
+                            <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap">
+                                <input class="f-input" id="katalog-search" placeholder="Mahsulot nomini qidiring..." data-i18n="mahsulotQidirish" style="margin-bottom:0; flex:1; min-width:140px" oninput="Settings._katalogPage=1; Settings.renderKatalogSearchResults()">
+                                <button class="btn btn-green btn-sm" onclick="Settings.showAddKatalog()" data-i18n="yangiMahsulot">+ Yangi</button>
+                                <button class="btn btn-outline btn-sm" onclick="Settings.showImportKatalog()" data-i18n="csvImport">📥 Import</button>
+                                <button class="btn btn-outline btn-sm" onclick="Settings.exportKatalogXls()" style="color:var(--green);border-color:var(--green)">📊 XLS</button>
+                                <button class="btn btn-outline btn-sm" onclick="Settings.toggleOlchovBirliklar()" style="color:var(--accent);border-color:var(--accent)">📏 O'lchov birliklari</button>
+                                <button class="btn btn-outline btn-sm" onclick="Settings.qrPrintKatalogAll()" style="color:var(--accent-light);border-color:var(--accent-light)">🏷️ QR — A4 chop</button>
+                            </div>
+                            <!-- O'lchov birliklar paneli -->
+                            <div id="olchov-birliklar-panel" style="display:none; background:var(--bg-secondary); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:12px">
+                                <div style="font-weight:600; font-size:13px; margin-bottom:10px; color:var(--accent-light)">📏 O'lchov birliklari</div>
+                                <div style="display:flex; gap:6px; margin-bottom:10px">
+                                    <input class="f-input" id="new-unit-input" placeholder="Yangi birlik (kg, dona, qop...)" style="margin-bottom:0; flex:1; font-size:13px" onkeydown="if(event.key==='Enter') Settings.addUnit()">
+                                    <button class="btn btn-green btn-sm" onclick="Settings.addUnit()">+ Qo'shish</button>
+                                </div>
+                                <div id="olchov-birliklar-list" style="display:flex; flex-wrap:wrap; gap:6px">
+                                    <span style="font-size:12px; color:var(--text-muted)">Yuklanmoqda...</span>
+                                </div>
+                            </div>
+                            <div id="settings-katalog-list" style="display:flex; flex-direction:column; gap:8px;">
+                                <div class="empty-state-text" style="font-size:12px;text-align:center;color:var(--text-muted)">Yuklanmoqda...</div>
+                            </div>
+                            <div id="katalog-edit-form" style="display:none; background:var(--bg-card); padding:16px; border-radius:8px; margin-top:16px; border:1px solid var(--border-light)">
+                                <div style="font-weight:600; margin-bottom:12px" id="katalog-form-title" data-i18n="qoshish">Mahsulot qo'shish</div>
+                                <div style="display:grid; grid-template-columns:2fr 1fr; gap:12px;">
+                                    <div><div class="f-label" data-i18n="nomi">Nomi</div><input class="f-input" id="kat-form-nom"></div>
+                                    <div><div class="f-label" data-i18n="olchov">O'lchov <span style="color:var(--red)">*</span></div><select class="f-input" id="kat-form-olv" style="padding:10px 8px"><option value="">— Tanlang —</option></select></div>
+                                </div>
+                                <input type="hidden" id="kat-form-old-nom">
+                                <div style="display:flex; gap:8px; margin-top:12px;">
+                                    <button class="btn btn-primary btn-sm" onclick="Settings.saveKatalogItem()" data-i18n="saqlash">Saqlash</button>
+                                    <button class="btn btn-outline btn-sm" onclick="document.getElementById('katalog-edit-form').style.display='none'" data-i18n="bekorQilish">Bekor qilish</button>
+                                </div>
+                            </div>
+                            <div id="katalog-import-form" style="display:none; background:var(--bg-card); padding:16px; border-radius:8px; margin-top:16px; border:1px solid var(--border-light)">
+                                <div style="font-weight:600; margin-bottom:12px">📥 Mahsulotlarni Import Qilish</div>
+                                <div style="margin-bottom:12px">
+                                    <div class="f-label">Faylni tanlang (CSV, XLS, XLSX - A: Nomi, B: O'lchov birligi)</div>
+                                    <input type="file" id="kat-import-file" accept=".csv,.txt,.xls,.xlsx" style="width:100%; padding:10px; background:var(--bg-input); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text)">
+                                </div>
+                                <div style="display:flex; gap:8px;">
+                                    <button class="btn btn-primary btn-sm" onclick="Settings.importKatalog()">Import Qilish</button>
+                                    <button class="btn btn-outline btn-sm" onclick="document.getElementById('katalog-import-form').style.display='none'">Bekor qilish</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ───── SUB: Firmalar ───── -->
+                    <div id="settings-view-firmalar" style="display:none">
+                        <button class="btn btn-outline btn-sm" onclick="Settings.showHub()" style="margin-bottom:16px">← <span data-i18n="orqaga">Orqaga</span></button>
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom:16px" data-i18n="firmalarBoshqarish">🏢 Firmalar Boshqaruvi</div>
+                            <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap">
+                                <input class="f-input" id="firma-search" placeholder="Firma nomini qidiring..." data-i18n="firmaQidirish" style="margin-bottom:0; flex:1; min-width:140px" oninput="Settings._firmaPage=1; Settings.renderFirmalarSearchResults()">
+                                <button class="btn btn-green btn-sm" onclick="Settings.showAddFirma()">+ <span data-i18n="yangiMahsulot">Yangi</span></button>
+                                <button class="btn btn-outline btn-sm" onclick="Settings.showImportFirma()" data-i18n="csvImport">📥 Import</button>
+                                <button class="btn btn-outline btn-sm" onclick="Settings.exportFirmalarXls()" style="color:var(--green);border-color:var(--green)">📊 XLS</button>
+                            </div>
+                            <div id="settings-firmalar-list" style="display:flex; flex-direction:column; gap:8px;">
+                                <div class="empty-state-text" style="font-size:12px;text-align:center;color:var(--text-muted)">Yuklanmoqda...</div>
+                            </div>
+                            <div id="firma-edit-form" style="display:none; background:var(--bg-card); padding:16px; border-radius:8px; margin-top:16px; border:1px solid var(--border-light)">
+                                <div style="font-weight:600; margin-bottom:12px" id="firma-form-title" data-i18n="qoshish">Firma qo'shish</div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                    <div><div class="f-label" data-i18n="firma">Firma nomi</div><input class="f-input" id="frm-form-nom"></div>
+                                    <div><div class="f-label" data-i18n="teleron">Telefon</div><input class="f-input" id="frm-form-phone" placeholder="+998..."></div>
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                    <div><div class="f-label" data-i18n="manzil">Manzil</div><input class="f-input" id="frm-form-address" placeholder="Toshkent..."></div>
+                                    <div><div class="f-label" data-i18n="inn">INN</div><input class="f-input" id="frm-form-inn" placeholder="123456789"></div>
+                                </div>
+                                <input type="hidden" id="frm-form-old-nom">
+                                <div style="display:flex; gap:8px; margin-top:12px;">
+                                    <button class="btn btn-primary btn-sm" onclick="Settings.saveFirmaItem()" data-i18n="saqlash">Saqlash</button>
+                                    <button class="btn btn-outline btn-sm" onclick="document.getElementById('firma-edit-form').style.display='none'" data-i18n="bekorQilish">Bekor qilish</button>
+                                </div>
+                            </div>
+                            <div id="firma-import-form" style="display:none; background:var(--bg-card); padding:16px; border-radius:8px; margin-top:16px; border:1px solid var(--border-light)">
+                                <div style="font-weight:600; margin-bottom:12px" data-i18n="csvImport">📥 Firmalarni Import Qilish</div>
+                                <div style="margin-bottom:12px">
+                                    <div class="f-label" data-i18n="csvFormat">Faylni tanlang (CSV, XLS, XLSX - ustunlar: nom, telefon, manzil, inn)</div>
+                                    <input type="file" id="frm-import-file" accept=".csv,.txt,.xls,.xlsx" style="width:100%; padding:10px; background:var(--bg-input); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text)">
+                                </div>
+                                <div style="display:flex; gap:8px;">
+                                    <button class="btn btn-primary btn-sm" onclick="Settings.importFirmalar()" data-i18n="csvImport">Import Qilish</button>
+                                    <button class="btn btn-outline btn-sm" onclick="document.getElementById('firma-import-form').style.display='none'">Bekor qilish</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ───── SUB: Hisob raqamlari (Schotlar) ───── -->
+                    <div id="settings-view-schotlar" style="display:none">
+                        <button class="btn btn-outline btn-sm" onclick="Settings.showHub()" style="margin-bottom:16px">← <span data-i18n="orqaga">Orqaga</span></button>
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom:6px">💳 Hisob raqamlari (Rekvizitlar)</div>
+                            <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px">To'lov qiluvchi yuridik shaxslar. Obyekt sozlamalarida obyektga bog'lanadi va zayavka berilayotganda ko'rsatiladi.</div>
+                            <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap">
+                                <input class="f-input" id="schot-search" placeholder="Nom yoki INN bo'yicha qidirish..." style="margin-bottom:0; flex:1; min-width:140px" oninput="Settings.renderSchotlarList()">
+                                <button class="btn btn-green btn-sm" onclick="Settings.showAddSchot()">+ Yangi</button>
+                            </div>
+                            <div id="settings-schotlar-list" style="display:flex; flex-direction:column; gap:8px;">
+                                <div class="empty-state-text" style="font-size:12px;text-align:center;color:var(--text-muted)">Yuklanmoqda...</div>
+                            </div>
+                            <div id="schot-edit-form" style="display:none; background:var(--bg-card); padding:16px; border-radius:8px; margin-top:16px; border:1px solid var(--border-light)">
+                                <div style="font-weight:600; margin-bottom:12px" id="schot-form-title">Hisob qo'shish</div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                    <div><div class="f-label">Nomi (firma)</div><input class="f-input" id="schot-form-nom" placeholder="Better Best MChJ"></div>
+                                    <div><div class="f-label">INN</div><input class="f-input" id="schot-form-inn" placeholder="123456789"></div>
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                    <div><div class="f-label">Hisob raqami (h/r)</div><input class="f-input" id="schot-form-schot" placeholder="2020 8000 ..."></div>
+                                    <div><div class="f-label">MFO</div><input class="f-input" id="schot-form-mfo" placeholder="00123"></div>
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                    <div><div class="f-label">Bank</div><input class="f-input" id="schot-form-bank" placeholder="Ipoteka bank ..."></div>
+                                    <div><div class="f-label">Manzil</div><input class="f-input" id="schot-form-manzil" placeholder="Toshkent ..."></div>
+                                </div>
+                                <div><div class="f-label">Izoh</div><input class="f-input" id="schot-form-izoh" placeholder="Ixtiyoriy..."></div>
+                                <input type="hidden" id="schot-form-id">
+                                <div style="display:flex; gap:8px; margin-top:12px;">
+                                    <button class="btn btn-primary btn-sm" onclick="Settings.saveSchotItem()">Saqlash</button>
+                                    <button class="btn btn-outline btn-sm" onclick="document.getElementById('schot-edit-form').style.display='none'">Bekor qilish</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== GLOBAL: Yangi mahsulot modali ===== -->
+    <div id="np-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:20px">
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.5)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                <h2 style="margin:0;font-size:18px">➕ Yangi mahsulot qo'shish</h2>
+                <button class="btn btn-sm btn-outline" onclick="NewProductModal.close()" style="padding:4px 10px">✕</button>
+            </div>
+            <div class="f-label">Mahsulot nomi <span style="color:var(--red)">*</span></div>
+            <input class="f-input" id="np-nom" placeholder="Masalan: Armatura 12mm">
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div>
+                    <div class="f-label">O'lchov <span style="color:var(--red)">*</span></div>
+                    <select class="f-input" id="np-olv" style="padding:10px 8px">
+                        <option value="">— Tanlang —</option>
+                        <option value="dona">dona</option><option value="kg">kg</option><option value="metr">metr</option>
+                        <option value="tonna">tonna</option><option value="qop">qop</option><option value="litr">litr</option>
+                        <option value="quti">quti</option><option value="m²">m²</option><option value="m³">m³</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="f-label">Kategoriya</div>
+                    <input class="f-input" id="np-kategoriya" data-i18n-ph="ixtiyoriy" placeholder="Ixtiyoriy">
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div>
+                    <div class="f-label">Min qoldiq</div>
+                    <input class="f-input" id="np-min" type="text" inputmode="numeric" data-num="1" placeholder="0">
+                </div>
+                <div>
+                    <div class="f-label">Standart narx (so'm)</div>
+                    <input class="f-input" id="np-narx" type="text" inputmode="numeric" data-num="1" placeholder="0">
+                </div>
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+                <button class="btn btn-outline" onclick="NewProductModal.close()">Bekor qilish</button>
+                <button class="btn btn-primary" onclick="NewProductModal.save()">💾 Saqlash</button>
+            </div>
+            <div class="success-msg" id="np-msg" style="margin-top:8px"></div>
+        </div>
+    </div>
+
+
+    <!-- JS Modules -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="/js/xlsx.full.min.js"></script>
+    <script src="/js/jspdf.umd.min.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/new-product-modal.js"></script>
+    <script src="/js/charts.js"></script>
+    <script src="/js/dashboard.js"></script>
+    <script src="/js/kirim-chiqim.js"></script>
+    <script src="/js/qoldiq.js"></script>
+    <script src="/js/jurnal.js"></script>
+    <script src="/js/reports.js"></script>
+    <script src="/js/admin.js"></script>
+    <script src="/js/settings.js"></script>
+    <script src="/js/warehouse.js"></script>
+    <script src="/js/moliya.js"></script>
+    <script src="/js/minqoldiq.js"></script>
+    <script src="/js/zayavka.js"></script>
+    <script src="/js/bank.js"></script>
+    <script src="/js/rasxot.js"></script>
+    <script src="/js/sotuv.js"></script>
+    <script src="/js/orders.js"></script>
+    <script src="/js/pto.js?v=20260613e"></script>
+    <script src="/js/prorab-jurnal.js?v=20260613e"></script>
+    <script src="/js/zadanya.js?v=20260618a"></script>
+    <script src="/js/tolov.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+    // ── Trial Modal ──
+    const TrialModal = {
+      _login: '', _pass: '',
+      open() {
+        const el = document.getElementById('trial-modal-overlay');
+        el.style.display = 'flex';
+        document.getElementById('trial-step-1').style.display = '';
+        document.getElementById('trial-step-2').style.display = 'none';
+        ['trial-name','trial-phone','trial-email','trial-company'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        document.getElementById('trial-error').style.display = 'none';
+        setTimeout(() => document.getElementById('trial-name').focus(), 100);
+      },
+      close() {
+        document.getElementById('trial-modal-overlay').style.display = 'none';
+      },
+      showErr(msg) {
+        const errEl = document.getElementById('trial-error');
+        errEl.textContent = msg;
+        errEl.style.display = '';
+      },
+      async start() {
+        const name    = document.getElementById('trial-name').value.trim();
+        const phone   = document.getElementById('trial-phone').value.trim();
+        const email   = document.getElementById('trial-email').value.trim();
+        const company = document.getElementById('trial-company').value.trim();
+        const btn     = document.getElementById('trial-start-btn');
+
+        document.getElementById('trial-error').style.display = 'none';
+
+        if (!name)  { this.showErr('Ism-sharif kiriting'); return; }
+        if (!phone) { this.showErr('Telefon raqam kiriting'); return; }
+        if (!email) { this.showErr('Email kiriting'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          this.showErr("Email noto'g'ri formatda (masalan: ism@mail.com)"); return;
+        }
+
+        btn.disabled = true; btn.textContent = 'Yaratilmoqda…';
+        try {
+          const res = await fetch('/api/auth/trial', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ name, phone, email, company })
+          });
+          const d = await res.json();
+          if (!d.ok) {
+            this.showErr(d.error || 'Xatolik yuz berdi');
+            btn.disabled = false; btn.textContent = 'Hisob ochish →';
+            return;
+          }
+          this._login = d.login; this._pass = d.password;
+          document.getElementById('trial-show-login').textContent = d.login;
+          document.getElementById('trial-show-pass').textContent = d.password;
+          document.getElementById('trial-show-expires').textContent = d.expiresStr + ' gacha';
+          document.getElementById('trial-step-1').style.display = 'none';
+          document.getElementById('trial-step-2').style.display = '';
+        } catch(e) {
+          this.showErr("Tarmoq xatosi. Qayta urinib ko'ring.");
+          btn.disabled = false; btn.textContent = 'Hisob ochish →';
+        }
+      },
+      loginNow() {
+        this.close();
+        document.getElementById('login-user').value = this._login;
+        document.getElementById('login-pass').value = this._pass;
+        App.doLogin();
+      }
+    };
+    // Overlay ustiga bosish = yopish
+    document.getElementById('trial-modal-overlay').addEventListener('click', function(e) {
+      if (e.target === this) TrialModal.close();
+    });
+    // Enter tugmasi bilan ham yuborish
+    ['trial-name','trial-phone','trial-email','trial-company'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') TrialModal.start(); });
+    });
+
+    // ── FreeUsers — Tekin foydalanuvchilar boshqaruvi (faqat super admin) ──
+    const FreeUsers = {
+      _orgs: [],
+      _editingOrgId: null,
+
+      // Admin tab ochilganda: faqat super admin uchun bo'limni ko'rsat va yukla
+      onAdminTabOpen() {
+        const isSuperAdmin = !App.currentUser?.orgSchema;
+        const section = document.getElementById('free-users-section');
+        if (section) section.style.display = isSuperAdmin ? 'block' : 'none';
+        if (isSuperAdmin) this.load();
+      },
+
+      async load() {
+        const body = document.getElementById('free-users-body');
+        body.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-secondary);font-size:14px">Yuklanmoqda...</div>';
+        try {
+          const res = await API.get('/api/auth/free-users');
+          if (!res.ok) { body.innerHTML = `<div style="padding:16px;color:var(--red)">${res.error || 'Xato'}</div>`; return; }
+          this._orgs = res.orgs || [];
+          this.render();
+        } catch(e) {
+          body.innerHTML = '<div style="padding:16px;color:var(--red)">Yuklashda xato: ' + e.message + '</div>';
+        }
+      },
+
+      render() {
+        const body = document.getElementById('free-users-body');
+        if (!this._orgs.length) {
+          body.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-secondary);font-size:14px">Hali hech kim ro\'yxatdan o\'tmagan</div>';
+          return;
+        }
+        const planBadge = (plan, days) => {
+          if (plan === 'pro+') return '<span style="background:#a855f722;color:#a855f7;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700">💎 PRO+</span>';
+          if (plan === 'pro')  return '<span style="background:#f59e0b22;color:#f59e0b;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700">⭐ PRO</span>';
+          const color = days === null ? '#6b7280' : days <= 3 ? '#ef4444' : days <= 7 ? '#f59e0b' : '#10b981';
+          const label = days === null ? '—' : days <= 0 ? 'Tugagan' : days + ' kun';
+          return `<span style="background:${color}22;color:${color};padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700">🆓 ${label}</span>`;
+        };
+        const rows = this._orgs.map(o => {
+          const dateStr = o.created_at ? new Date(o.created_at).toLocaleDateString('uz-UZ') : '—';
+          const expStr  = o.trial_expires_at ? new Date(o.trial_expires_at).toLocaleDateString('uz-UZ') : '—';
+          return `<tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:10px 12px;font-size:13px">
+              <div style="font-weight:600">${o.full_name || '—'}</div>
+              <div style="font-size:11px;color:var(--text-secondary)">${o.email || ''}</div>
+            </td>
+            <td style="padding:10px 12px;font-size:13px">${o.phone || '—'}</td>
+            <td style="padding:10px 12px;font-size:13px">${o.company_name || '—'}</td>
+            <td style="padding:10px 12px;font-size:13px;font-family:monospace;color:var(--text-secondary)">${o.owner_login}</td>
+            <td style="padding:10px 12px">${planBadge(o.plan, o.days_left)}</td>
+            <td style="padding:10px 12px;font-size:12px;color:var(--text-secondary)">${dateStr}<br><span style="color:var(--text-muted)">tugaydi: ${expStr}</span></td>
+            <td style="padding:10px 12px">
+              <button class="btn btn-sm btn-primary" style="font-size:12px;padding:4px 10px" onclick="FreeUsers.openModal('${o.id}','${(o.full_name||o.email||o.owner_login).replace(/'/g,'')}','${o.plan}')">Tarif o'zgartir</button>
+            </td>
+          </tr>`;
+        }).join('');
+        body.innerHTML = `<div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border);color:var(--text-secondary);font-size:11px;text-transform:uppercase">
+                <th style="padding:8px 12px;text-align:left;font-weight:600">Ism / Email</th>
+                <th style="padding:8px 12px;text-align:left;font-weight:600">Telefon</th>
+                <th style="padding:8px 12px;text-align:left;font-weight:600">Kompaniya</th>
+                <th style="padding:8px 12px;text-align:left;font-weight:600">Login</th>
+                <th style="padding:8px 12px;text-align:left;font-weight:600">Tarif / Muddat</th>
+                <th style="padding:8px 12px;text-align:left;font-weight:600">Sana</th>
+                <th style="padding:8px 12px;text-align:left;font-weight:600">Amal</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+      },
+
+      openModal(orgId, label, currentPlan) {
+        this._editingOrgId = orgId;
+        document.getElementById('upgrade-modal-info').textContent = label;
+        const sel = document.getElementById('upgrade-modal-plan');
+        sel.value = currentPlan || 'trial';
+        document.getElementById('upgrade-modal-msg').textContent = '';
+        document.getElementById('upgrade-modal-msg').className = 'success-msg';
+        const overlay = document.getElementById('upgrade-modal-overlay');
+        overlay.style.display = 'flex';
+      },
+
+      closeModal() {
+        document.getElementById('upgrade-modal-overlay').style.display = 'none';
+        this._editingOrgId = null;
+      },
+
+      async confirmUpgrade() {
+        if (!this._editingOrgId) return;
+        const plan = document.getElementById('upgrade-modal-plan').value;
+        const msgEl = document.getElementById('upgrade-modal-msg');
+        msgEl.textContent = 'Saqlanmoqda...';
+        msgEl.className = 'success-msg';
+        try {
+          const res = await API.post(`/api/auth/free-users/${this._editingOrgId}/upgrade`, { plan });
+          if (res.ok) {
+            msgEl.textContent = '✅ Tarif yangilandi!';
+            setTimeout(() => { this.closeModal(); this.load(); }, 900);
+          } else {
+            msgEl.textContent = '❌ ' + (res.error || 'Xato');
+            msgEl.style.color = 'var(--red)';
+          }
+        } catch(e) {
+          msgEl.textContent = '❌ ' + e.message;
+          msgEl.style.color = 'var(--red)';
+        }
+      }
+    };
+    </script>
+
+    <!-- ===== Obyekt Config Modal ===== -->
+    <div id="obyekt-config-modal-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:9999;justify-content:center;align-items:center;padding:20px" onclick="if(event.target===this)Settings.closeObyektConfig()">
+      <div id="obyekt-config-modal" style="background:var(--bg-primary);border-radius:var(--radius-lg);max-width:800px;width:100%;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,0.5);border:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <h2 style="margin:0;font-size:20px;color:var(--text)">⚙️ <span id="oc-modal-title">Obyekt</span> sozlamalari</h2>
+          <button class="btn btn-sm btn-outline" onclick="Settings.closeObyektConfig()" style="padding:6px 12px">✕ Yopish</button>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-bottom:20px;border-bottom:1px solid var(--border)">
+          <button class="btn btn-sm" id="oc-tab-settings" onclick="Settings.ocSwitchTab('settings')" style="border-bottom:2px solid var(--accent);color:var(--text)">⚙️ Sozlamalar</button>
+          <button class="btn btn-sm" id="oc-tab-users" onclick="Settings.ocSwitchTab('users')" style="color:var(--text-secondary)">👤 Foydalanuvchilar ruxsatlari</button>
+        </div>
+
+        <!-- Tab 1: Sozlamalar -->
+        <div id="oc-panel-settings">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;gap:14px;padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border)">
+              <div id="oc-image-preview" class="oc-image-preview">🏢</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:600;color:var(--text);margin-bottom:6px">🖼 Obyekt rasmi</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <label class="btn btn-sm btn-outline" style="cursor:pointer">📷 Rasm tanlash
+                    <input type="file" id="oc-image-input" accept="image/*" hidden onchange="Settings.uploadObyektImage(this)">
+                  </label>
+                  <button class="btn btn-sm btn-outline" id="oc-image-remove" style="color:var(--red);border-color:var(--red);display:none" onclick="Settings.removeObyektImage()">🗑 O'chirish</button>
+                  <span id="oc-image-msg" style="font-size:12px;color:var(--text-muted)"></span>
+                </div>
+              </div>
+            </div>
+            <div style="padding:14px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border)">
+              <div style="font-weight:600;margin-bottom:10px;font-size:13px">📍 Manzil va lokatsiya</div>
+              <div class="f-label" style="font-size:11px">Manzil</div>
+              <input class="f-input" id="oc-manzil" placeholder="Masalan: Toshkent, Chilonzor 12-kvartal..." style="margin-bottom:10px">
+              <div class="f-label" style="font-size:11px">Lokatsiya URL (Yandex Maps)</div>
+              <input class="f-input" id="oc-location-url" placeholder="https://yandex.uz/maps/..." style="margin-bottom:0">
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border)">
+              <label style="flex:1;font-weight:600;color:var(--text)">🔐 Prorab tasdiqi talab etiladi</label>
+              <input type="checkbox" id="oc-require-prorab" style="width:20px;height:20px;cursor:pointer">
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border)">
+              <label style="flex:1;font-weight:600;color:var(--text)">🔬 PTO tasdiqi talab etiladi</label>
+              <input type="checkbox" id="oc-require-pto" style="width:20px;height:20px;cursor:pointer">
+            </div>
+            <div style="padding:14px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border)">
+              <div style="font-weight:600;margin-bottom:12px;font-size:13px">🏗️ Obyekt turi</div>
+              <div style="display:flex;gap:8px;margin-bottom:4px">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:8px 14px;background:var(--bg-input);border-radius:8px;border:1px solid var(--border);flex:1">
+                  <input type="radio" name="oc-obyekt-type" id="oc-type-quruvchi" value="quruvchi" style="accent-color:var(--accent)">
+                  <span>🏗️ Quruvchi</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:8px 14px;background:var(--bg-input);border-radius:8px;border:1px solid var(--border);flex:1">
+                  <input type="radio" name="oc-obyekt-type" id="oc-type-sotuvchi" value="sotuvchi" style="accent-color:var(--accent)">
+                  <span>🛒 Sotuvchi</span>
+                </label>
+              </div>
+            </div>
+            <div id="oc-sotuvchi-rates" style="display:none;padding:14px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border)">
+              <div style="font-weight:600;margin-bottom:12px;font-size:13px">💰 Default stavkalar (%)</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+                <div><div class="f-label" style="font-size:11px">Markup %</div><input class="f-input" id="oc-markup" type="number" min="0" step="0.1" placeholder="0" style="margin-bottom:0"></div>
+                <div><div class="f-label" style="font-size:11px">Usluga %</div><input class="f-input" id="oc-usluga" type="number" min="0" step="0.1" placeholder="0" style="margin-bottom:0"></div>
+                <div><div class="f-label" style="font-size:11px">NDS %</div><input class="f-input" id="oc-nds" type="number" min="0" step="0.1" placeholder="0" style="margin-bottom:0"></div>
+              </div>
+            </div>
+            <!-- Quruvchi: Bloklar va Etajlar -->
+            <div id="oc-quruvchi-blocks" style="display:none;padding:14px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border)">
+              <div style="font-weight:600;margin-bottom:12px;font-size:13px">📁 Bloklar va Qavatlar</div>
+              <div id="oc-blocks-tree"></div>
+              <div id="oc-add-block-form" style="display:none;margin-top:8px">
+                <div style="display:flex;gap:4px">
+                  <input class="f-input" id="oc-new-block-name" placeholder="Blok nomi (masalan: A, B, 1-blok)..." style="margin-bottom:0;font-size:13px;flex:1">
+                  <button class="btn btn-sm btn-primary" style="padding:4px 10px" onclick="Settings.ocAddBlock()">✓</button>
+                  <button class="btn btn-sm btn-outline" style="padding:4px 10px" onclick="document.getElementById('oc-add-block-form').style.display='none'">✕</button>
+                </div>
+              </div>
+              <button class="btn btn-sm btn-outline" style="margin-top:8px;font-size:12px" onclick="document.getElementById('oc-add-block-form').style.display=''">📁 + Blok qo'shish</button>
+            </div>
+            <!-- Bog'langan hisob raqamlari -->
+            <div style="padding:14px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border)">
+              <div style="font-weight:600;margin-bottom:4px;font-size:13px">💳 Bog'langan hisob raqamlari</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">Bu obyekt uchun zayavka berilganda ko'rinadigan to'lov hisoblari. ⭐ — asosiy (default).</div>
+              <div id="oc-schotlar-wrap"></div>
+              <div style="margin-top:8px"><a href="#" onclick="Settings.showSubPage('schotlar');Settings.closeObyektConfig();return false" style="color:var(--accent);font-size:12px">+ Yangi hisob raqami qo'shish →</a></div>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="Settings.saveObyektConfig()" style="margin-top:16px">💾 Saqlash</button>
+          <div id="oc-save-msg" class="success-msg mt-16"></div>
+        </div>
+
+        <!-- Tab 2: Foydalanuvchilar ruxsatlari (granular: Ko'rish/Kiritish/Tahrirlash/O'chirish) -->
+        <div id="oc-panel-users" style="display:none">
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">
+            Foydalanuvchini tanlang va har bo'lim uchun ruxsatlarni belgilang
+          </div>
+          <div style="margin-bottom:12px">
+            <div class="f-label">👤 Foydalanuvchi</div>
+            <select class="f-select" id="oc-perm-user" onchange="Settings.ocRenderUserPerms()" style="margin-bottom:0"></select>
+          </div>
+          <div id="oc-user-perms-wrap"></div>
+          <button class="btn btn-primary" onclick="Settings.saveUserPerms()" style="margin-top:16px">💾 Ruxsatlarni saqlash</button>
+          <div id="oc-userperm-msg" class="success-msg mt-16"></div>
+        </div>
+      </div>
+    </div>
+
+
+</body>
+</html>

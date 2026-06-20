@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📄 Nakladnoy — Yuk Xati</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; }
+  body { padding: 16px; }
+  .page { max-width: 720px; margin: 0 auto; background: white; padding: 24px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 3px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px; }
+  .top h1 { font-size: 26px; font-weight: 800; }
+  .top .meta { text-align: right; font-size: 11px; color: #475569; }
+  .top .meta b { color: #0f172a; font-size: 14px; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .info-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; }
+  .info-box .lbl { font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .info-box .val { font-size: 14px; font-weight: 700; color: #0f172a; word-break: break-word; }
+  .info-box .val.big { font-size: 18px; color: #059669; }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 12px; }
+  thead th { background: #0f172a; color: white; padding: 10px 8px; text-align: left; font-size: 11px; text-transform: uppercase; }
+  tbody td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td.num { text-align: right; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+
+  tfoot td { border-top: 2px solid #0f172a; padding: 12px 8px; font-weight: 800; font-size: 14px; }
+  tfoot td.num { text-align: right; color: #059669; font-size: 16px; }
+
+  .qr-section { display: flex; align-items: center; gap: 20px; padding: 20px; background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 10px; margin: 16px 0; }
+  .qr-section img, .qr-section canvas { width: 180px; height: 180px; background: white; padding: 8px; border-radius: 8px; flex-shrink: 0; }
+  .qr-section .info { flex: 1; min-width: 0; font-size: 12px; color: #475569; }
+  .qr-section .info b { color: #0f172a; display: block; font-size: 14px; margin-bottom: 4px; }
+  .qr-section .info .id { font-family: monospace; background: #0f172a; color: white; padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 6px; font-size: 11px; word-break: break-all; max-width: 100%; }
+
+  /* Mobil ekranlar — QR ustida, matn pastida */
+  @media (max-width: 600px) {
+    .info-grid { grid-template-columns: 1fr; gap: 8px; }
+    .qr-section { flex-direction: column; gap: 14px; padding: 16px; text-align: center; }
+    .qr-section img, .qr-section canvas { width: 200px; height: 200px; }
+    .qr-section .info { width: 100%; }
+    .footer { grid-template-columns: 1fr; gap: 12px; }
+    table { font-size: 11px; }
+    thead th, tbody td { padding: 6px 4px; }
+  }
+
+  .izoh { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 10px 12px; border-radius: 6px; margin: 12px 0; font-size: 12px; color: #78350f; }
+
+  .footer { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; font-size: 12px; }
+  .signature { border-top: 1px solid #94a3b8; padding-top: 6px; }
+  .signature .lbl { font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700; margin-bottom: 20px; }
+
+  .actions { display: flex; gap: 8px; margin: 16px 0; }
+  .actions button { padding: 10px 16px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+  .btn-print { background: #0f172a; color: white; }
+  .btn-back { background: white; color: #0f172a; border: 1px solid #94a3b8; }
+
+  .err { background: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 8px; text-align: center; }
+
+  @media print {
+    body { padding: 0; background: white; }
+    .page { box-shadow: none; padding: 12px; }
+    .actions { display: none; }
+    .qr-section { background: white; border: 2px solid #cbd5e1; }
+  }
+</style>
+</head>
+<body>
+<div class="actions">
+  <button class="btn-print" onclick="window.print()">🖨️ Chop etish / PDF saqlash</button>
+  <button class="btn-back" onclick="history.back()">← Orqaga</button>
+</div>
+
+<div class="page" id="page"><div style="text-align:center;padding:40px;color:#64748b">⏳ Yuklanmoqda...</div></div>
+
+<script>
+const TOKEN = location.pathname.split('/').pop();
+function esc(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtNum(n) { if (!isFinite(n)) return '0'; return Number(n).toLocaleString('ru-RU').replace(/,/g, ' '); }
+
+async function load() {
+  try {
+    const r = await fetch('/api/postavshik/' + encodeURIComponent(TOKEN));
+    const j = await r.json();
+    if (!j.ok) { document.getElementById('page').innerHTML = '<div class="err">⚠️ ' + esc(j.error) + '</div>'; return; }
+    render(j.data.nakladnoy, j.data.items || []);
+  } catch (e) {
+    document.getElementById('page').innerHTML = '<div class="err">🔌 ' + esc(e.message) + '</div>';
+  }
+}
+
+function render(n, items) {
+  const total = items.reduce((s, it) => s + (Number(it.summa) || 0), 0);
+  const date = new Date(n.created_at).toLocaleDateString('uz-UZ');
+  const confirmedDate = n.confirmed_at ? new Date(n.confirmed_at).toLocaleDateString('uz-UZ') : '—';
+  const statusText = n.status === 'pending' ? '⏳ KUTILMOQDA' : n.status === 'confirmed' ? '✅ TASDIQLANGAN' : '📦 QABUL QILINGAN';
+
+  document.getElementById('page').innerHTML = `
+    <div class="top">
+      <div>
+        <h1>📄 NAKLADNOY</h1>
+        <div style="font-size:12px;color:#64748b;margin-top:4px">Yuk xati / Yetkazib berish hujjati</div>
+      </div>
+      <div class="meta">
+        <div>№ <b>${esc(n.id)}</b></div>
+        <div>Sana: <b>${esc(date)}</b></div>
+        <div style="margin-top:6px;padding:3px 8px;background:#0f172a;color:white;border-radius:4px;font-size:11px">${statusText}</div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="lbl">🚚 Snabjenec (Yuboruvchi)</div>
+        <div class="val">${esc(n.snabjenec_login)}</div>
+      </div>
+      <div class="info-box">
+        <div class="lbl">🏢 Firma (Kontragent)</div>
+        <div class="val big">${esc(n.firma_nomi)}${n.self_delivery ? ' 🚛' : ''}</div>
+      </div>
+      ${n.obyekt ? `<div class="info-box"><div class="lbl">📍 Obyekt</div><div class="val">${esc(n.obyekt)}</div></div>` : ''}
+      ${n.schot_nomi ? `<div class="info-box"><div class="lbl">💳 Schot</div><div class="val">${esc(n.schot_nomi)}${n.schot_inn ? `<br><span style="font-size:11px;color:#64748b">INN: ${esc(n.schot_inn)}</span>` : ''}</div></div>` : ''}
+      <div class="info-box">
+        <div class="lbl">💰 Jami summa</div>
+        <div class="val big">${fmtNum(total)} so'm</div>
+      </div>
+    </div>
+
+    ${n.izoh ? `<div class="izoh">💬 ${esc(n.izoh)}</div>` : ''}
+
+    <table>
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Mahsulot</th>
+          <th class="num">Miqdor</th>
+          <th>Birlik</th>
+          <th class="num">Narx</th>
+          <th class="num">Summa</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.map((it, i) => `
+          <tr>
+            <td>${i+1}</td>
+            <td><b>${esc(it.mahsulot)}</b>${it.obyekt && it.obyekt !== n.obyekt ? `<br><span style="font-size:10px;color:#64748b">🏢 ${esc(it.obyekt)}</span>` : ''}</td>
+            <td class="num">${fmtNum(it.miqdor)}</td>
+            <td>${esc(it.olv||'')}</td>
+            <td class="num">${fmtNum(it.narx)}</td>
+            <td class="num">${fmtNum(it.summa)}</td>
+          </tr>`).join('')}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5" style="text-align:right">JAMI:</td>
+          <td class="num">${fmtNum(total)} so'm</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="qr-section">
+      ${n.qr_dataurl
+        ? `<img src="${esc(n.qr_dataurl)}" alt="QR" id="qr-img">`
+        : `<div style="width:180px;height:180px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12px;text-align:center;padding:10px">QR yaratilmadi</div>`}
+      <div class="info">
+        <b>📱 QR kodli qabul qilish</b>
+        Skladchi bu QR kodni telegram botda skanerlab yukni tizimga kiritadi.<br>
+        <span class="id">${esc(n.qr_payload || ('NKL:' + n.id))}</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="signature">
+        <div class="lbl">Yuborildi (Snabjenec/Postavshik)</div>
+        <div style="font-size:11px;color:#64748b">${esc(n.snabjenec_login)} / ${esc(n.firma_nomi)}</div>
+        <div style="font-size:10px;color:#94a3b8">Tasdiqlangan: ${esc(confirmedDate)}</div>
+      </div>
+      <div class="signature">
+        <div class="lbl">Qabul qildi (Skladchi)</div>
+        <div style="font-size:11px;color:#64748b">${n.accepted_by ? esc(n.accepted_by) : '_________________'}</div>
+        <div style="font-size:10px;color:#94a3b8">Sana: ${n.accepted_at ? new Date(n.accepted_at).toLocaleDateString('uz-UZ') : '___________'}</div>
+      </div>
+    </div>
+  `;
+
+  // QR endi server'dan dataurl sifatida keladi (qr_dataurl) — qo'shimcha JS kerak emas
+}
+
+load();
+</script>
+</body>
+</html>

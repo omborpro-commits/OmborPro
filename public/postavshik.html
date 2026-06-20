@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f3f4f6">
+<title>📋 Postavshik — Nakladnoy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f3f4f6; color: #111827; min-height: 100vh; padding: 12px; padding-bottom: 120px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; padding: 14px 8px; }
+  header h1 { font-size: 22px; margin-bottom: 4px; }
+  header .sub { font-size: 12px; color: #6b7280; }
+
+  .info-card { background: #ffffff; padding: 14px 16px; border-radius: 12px; margin: 12px 0; border: 1px solid #e5e7eb; }
+  .info-card .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid #f3f4f6; }
+  .info-card .row:last-child { border-bottom: none; }
+  .info-card .row .lbl { color: #6b7280; }
+  .info-card .row .val { color: #111827; font-weight: 600; text-align: right; }
+  .info-card .firma { font-size: 18px; font-weight: 700; color: #059669; text-align: center; margin-bottom: 8px; }
+
+  .status-banner { padding: 12px 16px; border-radius: 12px; margin: 12px 0; text-align: center; font-weight: 700; font-size: 14px; }
+  .st-pending { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .st-confirmed { background: #dbeafe; color: #1e40af; border: 1px solid #3b82f6; }
+  .st-accepted { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+
+  .item-card { background: #ffffff; border-radius: 12px; padding: 14px; margin-bottom: 10px; border: 1px solid #e5e7eb; }
+  .item-card .name { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 8px; word-break: break-word; }
+  .item-card .obyekt { font-size: 11px; color: #6b7280; margin-bottom: 8px; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field label { font-size: 10px; color: #6b7280; text-transform: uppercase; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .field input { width: 100%; min-width: 0; background: #f9fafb; border: 1.5px solid #d1d5db; color: #111827; padding: 11px 10px; border-radius: 9px; font-size: 15px; font-weight: 600; outline: none; }
+  .field input:focus { border-color: #10b981; }
+  .field input:disabled { opacity: 0.6; }
+  .field .suffix { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: 12px; pointer-events: none; }
+  .field-wrap { position: relative; }
+
+  .item-summa { background: #f9fafb; padding: 8px 12px; border-radius: 8px; text-align: right; font-size: 13px; color: #374151; margin-top: 6px; word-break: break-all; }
+  .item-summa b { color: #059669; font-size: 16px; }
+
+  /* Kichik mobil ekranlar — Miqdor va Narx alohida qatorlarda */
+  @media (max-width: 480px) {
+    .field-row { grid-template-columns: 1fr; gap: 10px; }
+    .field input { font-size: 16px; padding: 12px 12px; }
+    .item-card { padding: 12px; }
+    .item-summa { font-size: 14px; padding: 10px 12px; text-align: center; }
+    .item-summa b { font-size: 17px; display: block; margin-top: 2px; }
+  }
+
+  .izoh { background: #f9fafb; padding: 8px 10px; border-radius: 8px; font-size: 11px; color: #374151; margin-top: 8px; border-left: 3px solid #f59e0b; }
+
+  .submit-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #ffffff; border-top: 1px solid #e5e7eb; padding: 12px 16px; z-index: 50; box-shadow: 0 -4px 16px rgba(0,0,0,0.08); }
+  .submit-bar .total { font-size: 13px; color: #6b7280; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .submit-bar .total b { color: #059669; font-size: 18px; }
+  .submit-bar button { width: 100%; padding: 16px; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 12px; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+  .submit-bar button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .loading { text-align: center; padding: 50px; color: #64748b; }
+  .spinner { display: inline-block; width: 32px; height: 32px; border: 3px solid #334155; border-top-color: #10b981; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .err { background: #ef444422; border: 1px solid #ef4444; color: #fca5a5; padding: 14px; border-radius: 10px; text-align: center; margin: 20px 0; }
+
+  .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(50px); background: #10b981; color: white; padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 14px; z-index: 999; transition: transform 0.3s; box-shadow: 0 4px 16px rgba(0,0,0,0.4); opacity: 0; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast.err { background: #ef4444; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📋 Nakladnoy (Yuk xati)</h1>
+    <div class="sub">Mahsulotlar narxini kiriting va tasdiqlang</div>
+  </header>
+
+  <div id="content"><div class="loading"><div class="spinner"></div></div></div>
+</div>
+
+<div class="submit-bar" id="submit-bar" style="display:none">
+  <div class="total"><span>💰 Jami summa:</span><b id="total-summa">0 so'm</b></div>
+  <button id="submit-btn" onclick="submitAll()">✅ TASDIQLASH</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN = location.pathname.split('/').pop();
+let NAKLADNOY = null;
+let ITEMS = [];
+
+function esc(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtNum(n) { if (!isFinite(n)) return '0'; return Number(n).toLocaleString('ru-RU').replace(/,/g, ' '); }
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+async function load() {
+  try {
+    const r = await fetch('/api/postavshik/' + encodeURIComponent(TOKEN));
+    const j = await r.json();
+    if (!j.ok) {
+      document.getElementById('content').innerHTML = '<div class="err">⚠️ ' + esc(j.error) + '</div>';
+      return;
+    }
+    NAKLADNOY = j.data.nakladnoy;
+    ITEMS = j.data.items || [];
+    render();
+  } catch (e) {
+    document.getElementById('content').innerHTML = '<div class="err">🔌 ' + esc(e.message) + '</div>';
+  }
+}
+
+function render() {
+  const n = NAKLADNOY;
+  const stClass = n.status === 'pending' ? 'st-pending' : n.status === 'confirmed' ? 'st-confirmed' : 'st-accepted';
+  const stText = n.status === 'pending' ? '⏳ Narx kiritilishi kutilmoqda' :
+                 n.status === 'confirmed' ? '✅ Tasdiqlangan — yuk yo\'lda' : '📦 Qabul qilingan';
+  const editable = n.status === 'pending';
+
+  let html = `
+    <div class="info-card">
+      <div class="firma">🏢 ${esc(n.firma_nomi)}</div>
+      <div class="row"><span class="lbl">Snabjenec</span><span class="val">${esc(n.snabjenec_login)}</span></div>
+      ${n.obyekt ? `<div class="row"><span class="lbl">Obyekt</span><span class="val">${esc(n.obyekt)}</span></div>` : ''}
+      ${n.schot_nomi ? `<div class="row"><span class="lbl">💳 Schot</span><span class="val">${esc(n.schot_nomi)}${n.schot_inn ? ' (INN: ' + esc(n.schot_inn) + ')' : ''}</span></div>` : ''}
+      <div class="row"><span class="lbl">Mahsulotlar</span><span class="val">${ITEMS.length} ta</span></div>
+      <div class="row"><span class="lbl">Sana</span><span class="val">${new Date(n.created_at).toLocaleString('uz-UZ')}</span></div>
+    </div>
+    <div class="status-banner ${stClass}">${stText}</div>
+  `;
+
+  if (n.izoh) html += `<div class="izoh">💬 ${esc(n.izoh)}</div>`;
+
+  html += ITEMS.map((it, idx) => `
+    <div class="item-card" data-id="${esc(it.id)}">
+      <div style="display:flex;align-items:center;gap:10px">
+        ${it.image_path ? `<img src="${esc(it.image_path)}" onclick="window.open('${esc(it.image_path)}','_blank')" title="Rasmni ochish" onerror="this.style.display='none'" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb;cursor:pointer;flex-shrink:0">` : ''}
+        <div class="name" style="flex:1">${idx+1}. ${esc(it.mahsulot)}</div>
+      </div>
+      ${it.obyekt ? `<div class="obyekt">🏢 ${esc(it.obyekt)}</div>` : ''}
+      <div class="field-row">
+        <div class="field">
+          <label>Miqdor (${esc(it.olv||'')})</label>
+          <input type="number" inputmode="decimal" min="0" step="any"
+                 value="${it.miqdor}" ${editable ? '' : 'disabled'}
+                 oninput="onChange()" id="m-${esc(it.id)}">
+        </div>
+        <div class="field">
+          <label>Narx (so'm/${esc(it.olv||'birlik')})</label>
+          <input type="number" inputmode="decimal" min="0" step="any"
+                 value="${it.narx || ''}" placeholder="0" ${editable ? '' : 'disabled'}
+                 oninput="onChange()" id="n-${esc(it.id)}">
+        </div>
+      </div>
+      <div class="item-summa">Summa: <b id="s-${esc(it.id)}">0 so'm</b></div>
+      ${it.izoh ? `<div class="izoh">💬 ${esc(it.izoh)}</div>` : ''}
+    </div>
+  `).join('');
+
+  document.getElementById('content').innerHTML = html;
+  document.getElementById('submit-bar').style.display = editable ? '' : 'none';
+
+  // Tasdiqlangan yoki qabul qilingan bo'lsa — Nakladnoy ko'rish tugmasini ko'rsatish
+  let viewBar = document.getElementById('view-nakladnoy-bar');
+  if (!editable) {
+    if (!viewBar) {
+      viewBar = document.createElement('div');
+      viewBar.id = 'view-nakladnoy-bar';
+      viewBar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#0f172a;border-top:1px solid #1e293b;padding:14px 16px;display:flex;gap:10px;z-index:50;box-shadow:0 -8px 24px rgba(0,0,0,0.4)';
+      viewBar.innerHTML = `
+        <a href="/nakladnoy/${encodeURIComponent(TOKEN)}" target="_blank"
+           style="flex:1;background:#10b981;color:white;text-align:center;padding:14px;border-radius:10px;font-weight:600;text-decoration:none;font-size:15px">
+          📄 Nakladnoyni ko'rish (QR-li)
+        </a>`;
+      document.body.appendChild(viewBar);
+      // Pastdan bo'sh joy qoldirish
+      document.body.style.paddingBottom = '90px';
+    }
+  } else if (viewBar) {
+    viewBar.remove();
+    document.body.style.paddingBottom = '';
+  }
+  onChange();
+}
+
+function onChange() {
+  let total = 0;
+  ITEMS.forEach(it => {
+    const m = Number(document.getElementById('m-' + it.id)?.value) || 0;
+    const n = Number(document.getElementById('n-' + it.id)?.value) || 0;
+    const s = m * n;
+    total += s;
+    const el = document.getElementById('s-' + it.id);
+    if (el) el.textContent = fmtNum(s) + ' so\'m';
+  });
+  document.getElementById('total-summa').textContent = fmtNum(total) + ' so\'m';
+}
+
+async function submitAll() {
+  // Validatsiya: kamida 1 ta narx kiritilgan bo'lishi kerak
+  const payload = ITEMS.map(it => ({
+    id: it.id,
+    narx: Number(document.getElementById('n-' + it.id)?.value) || 0,
+    miqdor: Number(document.getElementById('m-' + it.id)?.value) || 0
+  }));
+  const hasNarx = payload.some(p => p.narx > 0);
+  if (!hasNarx) { toast('Kamida 1 ta mahsulot narxini kiriting!', true); return; }
+  if (!confirm('Tasdiqlangandan keyin o\'zgartira olmaysiz!\n\nDavom etilsinmi?')) return;
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = '⏳ Yuborilmoqda...';
+  try {
+    const r = await fetch('/api/postavshik/' + encodeURIComponent(TOKEN) + '/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: payload })
+    });
+    const j = await r.json();
+    if (!j.ok) { toast(j.error || 'Xato', true); btn.disabled = false; btn.textContent = '✅ TASDIQLASH'; return; }
+    toast('✅ Tasdiqlandi! Nakladnoy QR-li sahifasi ochilmoqda...');
+    setTimeout(() => location.reload(), 1200);
+  } catch (e) {
+    toast('Server xato: ' + e.message, true);
+    btn.disabled = false; btn.textContent = '✅ TASDIQLASH';
+  }
+}
+
+load();
+</script>
+</body>
+</html>

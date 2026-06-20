@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#060910">
+<title>OmborPro — Sotuvchi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg:     #060910;
+  --bg2:    #0d1520;
+  --bg3:    #111827;
+  --card:   rgba(13,20,32,0.9);
+  --accent: #6366f1;
+  --acc-l:  #818cf8;
+  --acc-d:  rgba(99,102,241,0.15);
+  --green:  #10b981;
+  --grn-d:  rgba(16,185,129,0.12);
+  --red:    #ef4444;
+  --amber:  #f59e0b;
+  --text:   #f8fafc;
+  --text2:  #b0bec5;
+  --text3:  #64748b;
+  --border: rgba(148,163,184,0.13);
+  --bord2:  rgba(148,163,184,0.22);
+  --r:      12px;
+  --ease:   cubic-bezier(0.16,1,0.3,1);
+}
+html, body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+body { padding-bottom: 80px; }
+
+/* ── Top bar ── */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(6,9,16,0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+}
+.topbar-brand { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.topbar-brand-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+.topbar-user { font-size: 12px; color: var(--text3); display: flex; align-items: center; gap: 10px; }
+.topbar-logout { background: none; border: 1px solid var(--border); color: var(--text3); border-radius: 6px; padding: 5px 10px; font-size: 11px; cursor: pointer; font-family: inherit; }
+.topbar-logout:hover { color: var(--text); border-color: var(--bord2); }
+
+/* ── Bottom nav ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: rgba(6,9,16,0.96); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: flex; height: 64px;
+}
+.bnav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; border: none; background: none; cursor: pointer;
+  color: var(--text3); font-family: inherit;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
+  transition: color 0.15s;
+}
+.bnav-btn .ic { font-size: 20px; }
+.bnav-btn.active { color: var(--acc-l); }
+
+/* ── Pages ── */
+.page { display: none; padding: 0 0 8px; min-height: calc(100vh - 120px); }
+.page.active { display: block; }
+
+/* ── Cards & layout ── */
+.wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
+.section-title { font-size: 13px; font-weight: 700; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px; }
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; margin-bottom: 10px; }
+.card-sm { padding: 12px 14px; }
+
+/* ── Stats row ── */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.stat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 12px; text-align: center; }
+.stat-val { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+.stat-val.green { color: var(--green); }
+.stat-lab { font-size: 10px; color: var(--text3); font-weight: 600; margin-top: 2px; }
+
+/* ── Search ── */
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-wrap input {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 11px 14px 11px 40px;
+  color: var(--text); font-size: 14px; font-family: inherit; outline: none;
+  transition: border-color 0.18s;
+}
+.search-wrap input:focus { border-color: rgba(99,102,241,0.4); }
+.search-wrap input::placeholder { color: var(--text3); }
+.search-wrap::before { content: "🔍"; position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 14px; }
+
+/* ── Catalog list ── */
+.prod-list { display: flex; flex-direction: column; gap: 6px; }
+.prod-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 12px 14px; gap: 10px; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.prod-item:hover { border-color: var(--bord2); background: rgba(20,30,45,0.95); }
+.prod-item.in-cart { border-color: var(--accent); background: var(--acc-d); }
+.prod-name { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+.prod-sub  { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.prod-stock {
+  font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+  white-space: nowrap;
+}
+.prod-stock.ok   { background: var(--grn-d); color: var(--green); }
+.prod-stock.warn { background: rgba(245,158,11,0.12); color: var(--amber); }
+.prod-add-btn {
+  background: var(--acc-d); border: 1px solid rgba(99,102,241,0.3);
+  color: var(--acc-l); border-radius: 8px; padding: 6px 12px;
+  font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  font-family: inherit; transition: background 0.15s;
+}
+.prod-add-btn:hover { background: rgba(99,102,241,0.25); }
+.prod-add-btn.added { background: var(--grn-d); border-color: rgba(16,185,129,0.3); color: var(--green); }
+
+/* ── Cart ── */
+.cart-empty { text-align: center; padding: 40px 0; color: var(--text3); font-size: 14px; }
+.cart-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.cart-item:last-child { border-bottom: none; }
+.cart-item-name { flex: 1; font-size: 13px; font-weight: 600; color: var(--text); }
+.cart-item-sub  { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.cart-qty-input {
+  width: 60px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 13px; font-family: inherit;
+  padding: 5px 8px; text-align: center; outline: none;
+}
+.cart-qty-input:focus { border-color: rgba(99,102,241,0.4); }
+.cart-price-input {
+  width: 70px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 13px; font-family: inherit;
+  padding: 5px 8px; text-align: right; outline: none;
+}
+.cart-price-input:focus { border-color: rgba(99,102,241,0.4); }
+.cart-remove { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 16px; padding: 4px; }
+.cart-remove:hover { color: var(--red); }
+.cart-total {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 0 0; font-size: 14px; font-weight: 700; color: var(--text);
+}
+.cart-total .amt { font-size: 20px; color: var(--green); }
+
+/* ── Inputs ── */
+.inp {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-size: 14px; font-family: inherit;
+  padding: 11px 14px; outline: none; transition: border-color 0.18s; margin-bottom: 10px;
+}
+.inp:focus { border-color: rgba(99,102,241,0.4); }
+.inp::placeholder { color: var(--text3); }
+.inp-label { font-size: 11px; font-weight: 600; color: var(--text3); margin-bottom: 5px; }
+
+/* ── Buttons ── */
+.btn-primary {
+  width: 100%; background: var(--accent); color: #fff; border: none;
+  border-radius: var(--r); font-size: 15px; font-weight: 700;
+  padding: 14px; cursor: pointer; font-family: inherit;
+  transition: opacity 0.15s var(--ease), transform 0.15s var(--ease);
+}
+.btn-primary:hover  { opacity: 0.88; transform: translateY(-1px); }
+.btn-primary:active { transform: scale(0.98); opacity: 1; }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn-outline {
+  background: transparent; border: 1px solid var(--bord2); color: var(--text2);
+  border-radius: var(--r); font-size: 14px; font-weight: 500;
+  padding: 11px; cursor: pointer; font-family: inherit; width: 100%;
+  transition: border-color 0.15s, color 0.15s;
+}
+.btn-outline:hover { border-color: var(--border); color: var(--text); }
+
+/* ── Sales history ── */
+.sale-item {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 14px; margin-bottom: 8px;
+}
+.sale-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+.sale-prod { font-size: 14px; font-weight: 700; color: var(--text); }
+.sale-tomon { font-size: 12px; color: var(--text3); }
+.sale-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-top: 4px; }
+.sale-sum { font-weight: 700; color: var(--green); }
+
+/* ── Alert ── */
+.alert { border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 12px; display: none; }
+.alert.err { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #f87171; }
+.alert.ok  { background: var(--grn-d); border: 1px solid rgba(16,185,129,0.25); color: var(--green); }
+.alert.visible { display: block; }
+
+/* ── Badge ── */
+.cart-badge {
+  position: absolute; top: 6px; right: 10px;
+  background: var(--accent); color: #fff;
+  border-radius: 99px; font-size: 10px; font-weight: 700;
+  padding: 1px 6px; pointer-events: none;
+}
+.bnav-btn { position: relative; }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <span class="topbar-brand-dot"></span>
+    OmborPro
+    <span style="font-size:11px;font-weight:500;color:var(--text3);background:var(--bg2);border:1px solid var(--border);border-radius:99px;padding:2px 8px">Sotuvchi</span>
+  </div>
+  <div class="topbar-user">
+    <span id="sp-username" style="font-weight:600;color:var(--text2)">—</span>
+    <button class="topbar-logout" onclick="SP.logout()">Chiqish</button>
+  </div>
+</div>
+
+<!-- Pages -->
+
+<!-- ── DASHBOARD ── -->
+<div class="page active" id="page-dashboard">
+  <div class="wrap">
+    <div class="stats-row" id="sp-stats">
+      <div class="stat"><div class="stat-val" id="stat-today">—</div><div class="stat-lab">Bugun</div></div>
+      <div class="stat"><div class="stat-val green" id="stat-total-sum">—</div><div class="stat-lab">Jami summa</div></div>
+      <div class="stat"><div class="stat-val" id="stat-total-cnt">—</div><div class="stat-lab">Jami sotuv</div></div>
+    </div>
+    <div class="section-title">Tezkor sotuv</div>
+    <button class="btn-primary" onclick="SP.goPage('catalog')">📦 Mahsulot tanlash →</button>
+    <div style="margin-top:8px"></div>
+    <button class="btn-outline" onclick="SP.goPage('sales')">📋 Sotuvlar tarixi</button>
+  </div>
+</div>
+
+<!-- ── CATALOG ── -->
+<div class="page" id="page-catalog">
+  <div class="wrap">
+    <div class="search-wrap">
+      <input type="search" id="sp-search" placeholder="Mahsulot qidirish…" oninput="SP.filterCatalog()">
+    </div>
+    <div class="section-title">Mavjud mahsulotlar</div>
+    <div class="prod-list" id="sp-prod-list">
+      <div style="text-align:center;padding:32px 0;color:var(--text3)">Yuklanmoqda…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CART / NEW SALE ── -->
+<div class="page" id="page-cart">
+  <div class="wrap">
+    <div class="section-title">Savat</div>
+    <div class="alert err" id="cart-error"></div>
+    <div class="alert ok"  id="cart-success"></div>
+
+    <div class="card">
+      <div id="cart-items">
+        <div class="cart-empty" id="cart-empty-msg">Savat bo'sh — Katalogdan mahsulot qo'shing</div>
+      </div>
+      <div id="cart-total-row" style="display:none" class="cart-total">
+        <span>Jami:</span>
+        <span class="amt" id="cart-total-val">0 so'm</span>
+      </div>
+    </div>
+
+    <div class="card card-sm" id="cart-form" style="display:none">
+      <div class="inp-label">Xaridor ismi (ixtiyoriy)</div>
+      <input class="inp" id="cart-customer" placeholder="Masalan: Abdullayev Jamshid" style="margin-bottom:8px">
+      <div class="inp-label">Izoh (ixtiyoriy)</div>
+      <input class="inp" id="cart-izoh" placeholder="Masalan: naqd to'lov">
+      <button class="btn-primary" id="cart-submit-btn" onclick="SP.submitSale()">✅ Sotuvni tasdiqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SALES HISTORY ── -->
+<div class="page" id="page-sales">
+  <div class="wrap">
+    <div class="section-title">Mening sotuvlarim</div>
+    <div class="search-wrap">
+      <input type="search" id="sp-sales-search" placeholder="Mahsulot yoki xaridor…" oninput="SP.filterSales()">
+    </div>
+    <div id="sp-sales-list">
+      <div style="text-align:center;padding:32px 0;color:var(--text3)">Yuklanmoqda…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PROFILE ── -->
+<div class="page" id="page-profile">
+  <div class="wrap">
+    <div class="section-title">Profil</div>
+    <div class="card" id="sp-profile-card">
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:16px">
+        <div style="width:48px;height:48px;border-radius:50%;background:var(--acc-d);border:1px solid rgba(99,102,241,0.3);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--acc-l)" id="sp-avatar">—</div>
+        <div>
+          <div style="font-weight:700;color:var(--text)" id="sp-prof-name">—</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">Sotuvchi</div>
+        </div>
+      </div>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px;margin-bottom:12px">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Telegram bog'liq?</div>
+        <div style="font-size:14px;font-weight:600" id="sp-tg-status">Tekshirilmoqda…</div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.6">
+        Telegram bot orqali bildirishnomalar olish uchun botga yozing va <strong style="color:var(--text2)">/start</strong> ni bosing.
+        Keyin admin login/parolingizni botga kiriting.
+      </div>
+    </div>
+    <button class="btn-outline" onclick="SP.logout()">Tizimdan chiqish</button>
+  </div>
+</div>
+
+<!-- Bottom nav -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" id="bnav-dashboard" onclick="SP.goPage('dashboard')">
+    <span class="ic">📊</span>
+    <span>Bosh</span>
+  </button>
+  <button class="bnav-btn" id="bnav-catalog" onclick="SP.goPage('catalog')">
+    <span class="ic">📦</span>
+    <span>Katalog</span>
+  </button>
+  <button class="bnav-btn" id="bnav-cart" onclick="SP.goPage('cart')" style="position:relative">
+    <span class="ic">🛒</span>
+    <span>Savat</span>
+    <span class="cart-badge" id="cart-badge" style="display:none">0</span>
+  </button>
+  <button class="bnav-btn" id="bnav-sales" onclick="SP.goPage('sales')">
+    <span class="ic">📋</span>
+    <span>Tarix</span>
+  </button>
+  <button class="bnav-btn" id="bnav-profile" onclick="SP.goPage('profile')">
+    <span class="ic">👤</span>
+    <span>Profil</span>
+  </button>
+</nav>
+
+<script>
+const BASE = (() => {
+  const ov = localStorage.getItem('API_BASE_URL');
+  if (ov) return ov;
+  const o = window.location.origin;
+  return (!o || o === 'null' || o.startsWith('file')) ? 'https://omborpro-server-1.onrender.com' : o;
+})();
+const TOKEN = () => localStorage.getItem('token') || '';
+
+async function apiFetch(url, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN() };
+  const res = await fetch(BASE + url, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
+  return res.json();
+}
+
+const SP = {
+  catalog: [],
+  filteredCatalog: [],
+  cart: [],       // { name, olv, narx, miqdor }
+  salesAll: [],
+  currentPage: 'dashboard',
+
+  async init() {
+    if (!TOKEN()) { window.location.href = '/'; return; }
+    // Token'ni tekshirish
+    const me = await apiFetch('/api/sotuvchi/me').catch(() => null);
+    if (!me?.ok) { localStorage.removeItem('token'); window.location.href = '/'; return; }
+    const u = me.user;
+    document.getElementById('sp-username').textContent = u.login;
+    document.getElementById('sp-prof-name').textContent = u.login;
+    document.getElementById('sp-avatar').textContent = u.login.slice(0, 2).toUpperCase();
+    document.getElementById('sp-tg-status').textContent = u.telegram_id
+      ? '✅ Telegram ulangan (ID: ' + u.telegram_id + ')'
+      : '❌ Ulanmagan';
+    // Stats
+    const s = me.stats;
+    document.getElementById('stat-today').textContent = s.todaySales;
+    document.getElementById('stat-total-cnt').textContent = s.totalSales;
+    document.getElementById('stat-total-sum').textContent = this.fmtSum(s.totalSum);
+    // Load catalog
+    this.loadCatalog();
+  },
+
+  async loadCatalog() {
+    const res = await apiFetch('/api/sotuvchi/katalog').catch(() => null);
+    if (!res?.ok) return;
+    this.catalog = res.data;
+    this.filteredCatalog = res.data;
+    this.renderCatalog();
+  },
+
+  filterCatalog() {
+    const q = document.getElementById('sp-search').value.toLowerCase();
+    this.filteredCatalog = q
+      ? this.catalog.filter(p => p.name.toLowerCase().includes(q))
+      : this.catalog;
+    this.renderCatalog();
+  },
+
+  renderCatalog() {
+    const el = document.getElementById('sp-prod-list');
+    if (!this.filteredCatalog.length) {
+      el.innerHTML = '<div style="text-align:center;padding:32px 0;color:var(--text3)">Mahsulot topilmadi</div>';
+      return;
+    }
+    el.innerHTML = this.filteredCatalog.map(p => {
+      const inCart = this.cart.find(c => c.name === p.name);
+      const warn = p.qoldiq < 10;
+      return `<div class="prod-item ${inCart ? 'in-cart' : ''}" onclick="SP.toggleCart(${JSON.stringify(p.name)})">
+        <div style="flex:1;min-width:0">
+          <div class="prod-name">${this.esc(p.name)}</div>
+          <div class="prod-sub">${p.narx ? this.fmtSum(p.narx) + ' / ' + (p.olv || 'dona') : p.olv || 'dona'}</div>
+        </div>
+        <span class="prod-stock ${warn ? 'warn' : 'ok'}">${p.qoldiq} ${p.olv || 'dona'}</span>
+        <button class="prod-add-btn ${inCart ? 'added' : ''}" onclick="event.stopPropagation();SP.toggleCart(${JSON.stringify(p.name)})">
+          ${inCart ? '✓ Qo\'shildi' : '+ Qo\'shish'}
+        </button>
+      </div>`;
+    }).join('');
+  },
+
+  toggleCart(name) {
+    const prod = this.catalog.find(p => p.name === name);
+    if (!prod) return;
+    const idx = this.cart.findIndex(c => c.name === name);
+    if (idx >= 0) {
+      this.cart.splice(idx, 1);
+    } else {
+      this.cart.push({ name: prod.name, olv: prod.olv, narx: prod.narx || 0, miqdor: 1 });
+    }
+    this.updateCartBadge();
+    this.renderCatalog();
+    this.renderCart();
+  },
+
+  updateCartBadge() {
+    const badge = document.getElementById('cart-badge');
+    if (this.cart.length) {
+      badge.style.display = '';
+      badge.textContent = this.cart.length;
+    } else {
+      badge.style.display = 'none';
+    }
+  },
+
+  renderCart() {
+    const container = document.getElementById('cart-items');
+    const empty = document.getElementById('cart-empty-msg');
+    const totalRow = document.getElementById('cart-total-row');
+    const form = document.getElementById('cart-form');
+    if (!this.cart.length) {
+      empty.style.display = '';
+      totalRow.style.display = 'none';
+      form.style.display = 'none';
+      return;
+    }
+    empty.style.display = 'none';
+    totalRow.style.display = '';
+    form.style.display = '';
+    container.innerHTML = this.cart.map((item, i) => `
+      <div class="cart-item">
+        <div style="flex:1;min-width:0">
+          <div class="cart-item-name">${this.esc(item.name)}</div>
+          <div class="cart-item-sub">${item.olv || 'dona'}</div>
+        </div>
+        <input class="cart-qty-input" type="number" min="0.001" step="any"
+          value="${item.miqdor}" oninput="SP.updateCartItem(${i},'miqdor',this.value)"
+          title="Miqdor">
+        <input class="cart-price-input" type="number" min="0" step="any"
+          value="${item.narx}" oninput="SP.updateCartItem(${i},'narx',this.value)"
+          title="Narx">
+        <button class="cart-remove" onclick="SP.removeCartItem(${i})">✕</button>
+      </div>
+    `).join('') + `<div id="cart-empty-msg" style="display:none" class="cart-empty">Savat bo'sh</div>`;
+    this.updateCartTotal();
+  },
+
+  updateCartItem(i, field, val) {
+    this.cart[i][field] = parseFloat(val) || 0;
+    this.updateCartTotal();
+  },
+
+  removeCartItem(i) {
+    this.cart.splice(i, 1);
+    this.updateCartBadge();
+    this.renderCart();
+    this.renderCatalog();
+  },
+
+  updateCartTotal() {
+    const total = this.cart.reduce((s, c) => s + (c.miqdor || 0) * (c.narx || 0), 0);
+    document.getElementById('cart-total-val').textContent = this.fmtSum(total);
+  },
+
+  async submitSale() {
+    const errEl = document.getElementById('cart-error');
+    const okEl  = document.getElementById('cart-success');
+    errEl.classList.remove('visible'); okEl.classList.remove('visible');
+    if (!this.cart.length) { errEl.textContent = 'Savat bo\'sh!'; errEl.classList.add('visible'); return; }
+    const customer = document.getElementById('cart-customer').value.trim();
+    const izoh     = document.getElementById('cart-izoh').value.trim();
+    const btn = document.getElementById('cart-submit-btn');
+    btn.disabled = true; btn.textContent = 'Saqlanmoqda…';
+    const res = await apiFetch('/api/sotuvchi/sotuv', {
+      method: 'POST',
+      body: JSON.stringify({ items: this.cart, customer, izoh })
+    }).catch(() => null);
+    if (res?.ok) {
+      okEl.textContent = `✅ Sotuv saqlandi! (${this.cart.length} ta mahsulot)`;
+      okEl.classList.add('visible');
+      this.cart = [];
+      this.updateCartBadge();
+      this.renderCart();
+      this.renderCatalog();
+      document.getElementById('cart-customer').value = '';
+      document.getElementById('cart-izoh').value = '';
+      // Statistikani yangilash
+      this.loadStats();
+    } else {
+      errEl.textContent = res?.error || 'Xatolik yuz berdi';
+      errEl.classList.add('visible');
+    }
+    btn.disabled = false; btn.textContent = '✅ Sotuvni tasdiqlash';
+  },
+
+  async loadSales() {
+    const el = document.getElementById('sp-sales-list');
+    el.innerHTML = '<div style="text-align:center;padding:24px 0;color:var(--text3)">Yuklanmoqda…</div>';
+    const res = await apiFetch('/api/sotuvchi/mening-sotuvlarim').catch(() => null);
+    if (!res?.ok) { el.innerHTML = '<div style="color:var(--red);padding:16px">Xato yuz berdi</div>'; return; }
+    this.salesAll = res.data || [];
+    this.renderSales(this.salesAll);
+  },
+
+  filterSales() {
+    const q = document.getElementById('sp-sales-search').value.toLowerCase();
+    const filtered = q
+      ? this.salesAll.filter(s => s.mahsulot?.toLowerCase().includes(q) || s.tomon?.toLowerCase().includes(q))
+      : this.salesAll;
+    this.renderSales(filtered);
+  },
+
+  renderSales(list) {
+    const el = document.getElementById('sp-sales-list');
+    if (!list.length) {
+      el.innerHTML = '<div style="text-align:center;padding:32px 0;color:var(--text3)">Sotuvlar yo\'q</div>';
+      return;
+    }
+    el.innerHTML = list.slice(0, 100).map(s => `
+      <div class="sale-item">
+        <div class="sale-header">
+          <div class="sale-prod">${this.esc(s.mahsulot)}</div>
+          <div class="sale-sum">${this.fmtSum(s.summa)}</div>
+        </div>
+        <div class="sale-row">
+          <span>${s.sana}</span>
+          <span>${s.miqdor} ${s.olv || ''}</span>
+          <span class="sale-tomon">${s.tomon || '—'}</span>
+        </div>
+      </div>
+    `).join('');
+  },
+
+  async loadStats() {
+    const me = await apiFetch('/api/sotuvchi/me').catch(() => null);
+    if (!me?.ok) return;
+    const s = me.stats;
+    document.getElementById('stat-today').textContent = s.todaySales;
+    document.getElementById('stat-total-cnt').textContent = s.totalSales;
+    document.getElementById('stat-total-sum').textContent = this.fmtSum(s.totalSum);
+  },
+
+  goPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name)?.classList.add('active');
+    document.getElementById('bnav-' + name)?.classList.add('active');
+    this.currentPage = name;
+    if (name === 'sales' && !this.salesAll.length) this.loadSales();
+    if (name === 'catalog' && !this.catalog.length) this.loadCatalog();
+  },
+
+  logout() {
+    localStorage.removeItem('token');
+    window.location.href = '/';
+  },
+
+  fmtSum(n) {
+    n = parseFloat(n) || 0;
+    if (n >= 1000000) return (n / 1000000).toFixed(1) + ' mln';
+    if (n >= 1000)    return Math.round(n).toLocaleString('uz-UZ');
+    return n.toString();
+  },
+
+  esc(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+};
+
+SP.init();
+</script>
+</body>
+</html>

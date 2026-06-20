@@ -1,0 +1,13 @@
+{
+  "appId": "uz.omborpro.app",
+  "appName": "OmborPro",
+  "webDir": "www",
+  "server": {
+    "url": "https://SIZNING-SERVERINGIZ.uz/kirish",
+    "cleartext": true,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

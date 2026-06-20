@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f3f4f6">
+<title>✅ Prorab paneli</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f3f4f6; color: #111827; min-height: 100vh; padding: 12px; padding-bottom: 80px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; padding: 12px 8px 8px; background: #fff; border-radius: 14px; margin-bottom: 12px; border: 1px solid #e5e7eb; }
+  header h1 { font-size: 18px; margin-bottom: 2px; }
+  header .sub { font-size: 12px; color: #6b7280; }
+  .worker-badge { display: inline-block; margin-top: 6px; background: #fef3c7; color: #92400e; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+  /* Stats bar */
+  .stats-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stat-card { background: #fff; border-radius: 12px; padding: 10px; text-align: center; border: 1px solid #e5e7eb; }
+  .stat-card .num { font-size: 22px; font-weight: 800; }
+  .stat-card .lbl { font-size: 10px; color: #6b7280; font-weight: 600; text-transform: uppercase; margin-top: 2px; }
+  .stat-pending .num { color: #d97706; }
+  .stat-approved .num { color: #059669; }
+  .stat-rejected .num { color: #dc2626; }
+
+  .card { background: #ffffff; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; border: 1px solid #e5e7eb; }
+  .card.pending { border-left: 4px solid #f59e0b; }
+  .card.approved { border-left: 4px solid #10b981; }
+  .card.rejected { border-left: 4px solid #ef4444; opacity: .85; }
+  .f-label { font-size: 11px; color: #6b7280; margin-bottom: 4px; font-weight: 600; text-transform: uppercase; }
+  .f-input { width: 100%; background: #f9fafb; border: 1px solid #d1d5db; color: #111827; padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; margin-bottom: 10px; }
+  .f-input:focus { border-color: #3b82f6; }
+  .btn { padding: 12px 16px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform .08s; }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+  .btn-red { background: #fff1f2; border: 1.5px solid #ef4444; color: #dc2626; }
+  .btn-outline { background: #fff; border: 1.5px solid #d1d5db; color: #374151; }
+  .btn-sm { padding: 8px 12px; font-size: 13px; }
+  .btn-block { width: 100%; }
+  .msg { padding: 12px; border-radius: 10px; text-align: center; font-weight: 600; font-size: 14px; margin-top: 10px; display: none; }
+  .msg.ok { background: #d1fae5; color: #065f46; border: 1px solid #10b981; display: block; }
+  .msg.err { background: #fef2f2; color: #dc2626; border: 1px solid #ef4444; display: block; }
+  .loading { text-align: center; padding: 40px; color: #9ca3af; }
+  .spinner { display: inline-block; width: 32px; height: 32px; border: 3px solid #d1d5db; border-top-color: #f59e0b; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .login-overlay { position: fixed; inset: 0; background: rgba(243,244,246,.97); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .login-box { background: #fff; border-radius: 16px; padding: 28px 24px; width: 100%; max-width: 360px; border: 1px solid #e5e7eb; box-shadow: 0 4px 20px rgba(0,0,0,.1); }
+  .login-box h2 { text-align: center; margin-bottom: 18px; font-size: 22px; }
+
+  .status-pending { display: inline-block; background: #fef3c7; color: #92400e; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .status-approved { display: inline-block; background: #d1fae5; color: #065f46; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .status-rejected { display: inline-block; background: #fef2f2; color: #dc2626; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+  /* Items table */
+  .items-box { background: #f8fafc; border-radius: 8px; padding: 8px 10px; margin: 8px 0; border: 1px solid #e2e8f0; }
+  .item-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+  .item-row:last-child { border-bottom: none; }
+  .item-row .name { font-weight: 600; color: #111827; }
+  .item-row .olv { color: #94a3b8; font-size: 11px; margin-left: 4px; }
+  .item-row .qty { font-weight: 700; color: #0f172a; font-size: 14px; }
+
+  .act-bar { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1f5f9; }
+  .act-bar .btn { flex: 1; font-size: 13px; }
+
+  /* Filter tabs */
+  .filter-tabs { display: flex; gap: 4px; margin-bottom: 12px; background: #e5e7eb; padding: 3px; border-radius: 12px; }
+  .filter-tab { flex: 1; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 600; color: #6b7280; cursor: pointer; border-radius: 9px; border: none; background: transparent; }
+  .filter-tab.active { background: #fff; color: #111827; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+
+  .empty { text-align: center; padding: 50px 20px; color: #9ca3af; }
+  .empty .ico { font-size: 48px; margin-bottom: 12px; }
+  .empty h3 { color: #374151; margin-bottom: 6px; font-size: 16px; }
+
+  /* Top bar */
+  .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .top-bar h3 { font-size: 13px; color: #6b7280; }
+  .refresh-btn { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; color: #374151; }
+  .refresh-btn:active { background: #f3f4f6; }
+
+  /* Action modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 999; display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+  @media(min-width:500px) { .modal-overlay { align-items: center; padding: 20px; } }
+  .modal { background: #fff; border-radius: 20px 20px 0 0; width: 100%; max-width: 480px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+  @media(min-width:500px) { .modal { border-radius: 16px; max-height: 85vh; } }
+  .modal h3 { font-size: 16px; margin-bottom: 12px; }
+  .modal-desc { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .modal-actions .btn { flex: 1; }
+  .drag-handle { width: 40px; height: 4px; background: #d1d5db; border-radius: 2px; margin: 0 auto 16px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <h2>🏗️ Prorab</h2>
+    <div class="f-label">Parol</div>
+    <input class="f-input" type="password" id="login-pass" placeholder="Parolingizni kiriting" autocomplete="current-password">
+    <button class="btn btn-primary btn-block" onclick="doLogin()" style="margin-top:4px">KIRISH</button>
+    <div id="login-err" class="msg err"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="wrap" id="main-app" style="display:none">
+  <header>
+    <h1>🏗️ Prorab paneli</h1>
+    <div class="sub">Rasxotlarni tasdiqlash</div>
+    <div class="worker-badge" id="worker-badge"></div>
+  </header>
+
+  <!-- Mode switch -->
+  <div class="filter-tabs" style="margin-bottom:12px">
+    <button class="filter-tab active" data-mode="rasxot" onclick="setMode('rasxot')">📤 Rasxot</button>
+    <button class="filter-tab" data-mode="abyom" onclick="setMode('abyom')">📋 Abyom</button>
+  </div>
+
+  <div id="mode-rasxot">
+  <!-- Stats -->
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat-card stat-pending" onclick="setFilter('pending')">
+      <div class="num" id="stat-pending">—</div>
+      <div class="lbl">⏳ Kutilmoqda</div>
+    </div>
+    <div class="stat-card stat-approved" onclick="setFilter('approved')">
+      <div class="num" id="stat-approved">—</div>
+      <div class="lbl">✅ Tasdiqlangan</div>
+    </div>
+    <div class="stat-card stat-rejected" onclick="setFilter('rejected')">
+      <div class="num" id="stat-rejected">—</div>
+      <div class="lbl">❌ Rad etilgan</div>
+    </div>
+  </div>
+
+  <!-- Filter tabs -->
+  <div class="filter-tabs">
+    <button class="filter-tab active" data-filter="pending" onclick="setFilter('pending')">⏳ Kutilayotgan</button>
+    <button class="filter-tab" data-filter="approved" onclick="setFilter('approved')">✅ Tasdiqlangan</button>
+    <button class="filter-tab" data-filter="rejected" onclick="setFilter('rejected')">❌ Rad etilgan</button>
+  </div>
+
+  <div class="top-bar">
+    <h3 id="list-count-label"></h3>
+    <button class="refresh-btn" onclick="loadList()">🔄 Yangilash</button>
+  </div>
+
+  <div id="rasxot-list"><div class="loading"><div class="spinner"></div></div></div>
+  </div><!-- /mode-rasxot -->
+
+  <!-- ABYOM MODE -->
+  <div id="mode-abyom" style="display:none">
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-af="pending" onclick="setAvFilter('pending')">⏳ Kutilayotgan</button>
+      <button class="filter-tab" data-af="jarayonda" onclick="setAvFilter('jarayonda')">💰 To‘lovda</button>
+      <button class="filter-tab" data-af="all" onclick="setAvFilter('all')">Hammasi</button>
+    </div>
+    <div class="top-bar">
+      <h3 id="av-count-label"></h3>
+      <button class="refresh-btn" onclick="loadAbyom()">🔄 Yangilash</button>
+    </div>
+    <div id="abyom-list"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <div id="rxr-msg" class="msg"></div>
+</div>
+
+<!-- APPROVE CONFIRM MODAL -->
+<div class="modal-overlay" id="approve-modal" style="display:none" onclick="if(event.target===this)closeApprove()">
+  <div class="modal">
+    <div class="drag-handle"></div>
+    <h3>✅ Rasxotni tasdiqlash</h3>
+    <div class="modal-desc" id="approve-desc"></div>
+    <div id="approve-items" style="margin-bottom:8px"></div>
+    <div id="approve-ish-turi-wrap" style="margin-bottom:12px">
+      <div class="f-label">Ish turi (maqsad) <span style="color:#ef4444">*</span></div>
+      <select class="f-input" id="approve-ish-turi" style="margin-bottom:0">
+        <option value="">— Ish turini tanlang —</option>
+      </select>
+    </div>
+    <div style="padding:10px;background:#ecfdf5;border-radius:8px;font-size:12px;color:#065f46;margin-bottom:4px">
+      ⚠️ Tasdiqlangandan keyin jurnalga <b>Chiqim</b> yoziladi va bu amalni qaytarib bo'lmaydi.
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeApprove()">Bekor</button>
+      <button class="btn btn-success" id="approve-confirm-btn" onclick="doApprove()">✅ Tasdiqlash</button>
+    </div>
+    <div id="approve-msg" class="msg"></div>
+  </div>
+</div>
+
+<!-- REJECT MODAL -->
+<div class="modal-overlay" id="reject-modal" style="display:none" onclick="if(event.target===this)closeReject()">
+  <div class="modal">
+    <div class="drag-handle"></div>
+    <h3>❌ Rasxotni rad etish</h3>
+    <div class="modal-desc" id="reject-desc"></div>
+    <div class="f-label">Rad etish sababi</div>
+    <textarea class="f-input" id="reject-reason" placeholder="Sababni kiriting..." rows="3" style="resize:none"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeReject()">Bekor</button>
+      <button class="btn btn-red" id="reject-confirm-btn" onclick="doReject()">❌ Rad etish</button>
+    </div>
+    <div id="reject-msg" class="msg"></div>
+  </div>
+</div>
+
+<script>
+const TOKEN = location.pathname.split('/').pop();
+let USER = null, DATA = [], currentFilter = 'pending', pendingActionId = null, ISH_TURLARI = [];
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+
+async function api(path, data) {
+  const isPost = !!data;
+  let url = '/api/prorab' + path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+  const opts = { headers: { 'Content-Type': 'application/json' } };
+  if (isPost) { opts.method = 'POST'; opts.body = JSON.stringify({ token: TOKEN, ...data }); }
+  try { const r = await fetch(url, opts); return r.json(); } catch(e) { return { ok: false, error: e.message }; }
+}
+
+async function doLogin() {
+  const passEl = document.getElementById('login-pass');
+  const pass = passEl.value;
+  if (!pass) { showLoginErr('Parol kiriting!'); return; }
+  const btn = document.querySelector('.login-box .btn');
+  btn.disabled = true; btn.textContent = '⏳...';
+  const res = await api('/login', { pass });
+  btn.disabled = false; btn.textContent = 'KIRISH';
+  if (!res.ok) { showLoginErr(res.error || 'Xato'); return; }
+  USER = res.user;
+  document.getElementById('login-overlay').style.display = 'none';
+  document.getElementById('main-app').style.display = 'block';
+  document.getElementById('worker-badge').textContent = '👤 ' + (USER.login || '');
+  const it = await api('/ish-turlari');
+  ISH_TURLARI = (it?.ok && Array.isArray(it.data)) ? it.data : [];
+  await loadList();
+}
+
+function showLoginErr(msg) {
+  const el = document.getElementById('login-err');
+  el.textContent = msg; el.style.display = 'block';
+}
+
+async function loadList() {
+  document.getElementById('rasxot-list').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  const res = await api('/rasxot?status=' + currentFilter);
+  DATA = res.ok ? (res.data || []) : [];
+  renderList();
+  await loadStats();
+}
+
+async function loadStats() {
+  // Load counts for all statuses
+  const [p, a, r] = await Promise.all([
+    api('/rasxot?status=pending'),
+    api('/rasxot?status=approved'),
+    api('/rasxot?status=rejected')
+  ]);
+  document.getElementById('stat-pending').textContent = p.ok ? (p.data || []).length : '?';
+  document.getElementById('stat-approved').textContent = a.ok ? (a.data || []).length : '?';
+  document.getElementById('stat-rejected').textContent = r.ok ? (r.data || []).length : '?';
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+  loadList();
+}
+
+function renderList() {
+  const c = document.getElementById('rasxot-list');
+  const lbl = document.getElementById('list-count-label');
+  if (!DATA.length) {
+    lbl.textContent = '';
+    c.innerHTML = '<div class="empty"><div class="ico">' +
+      (currentFilter === 'pending' ? '⏳' : currentFilter === 'approved' ? '✅' : '❌') + '</div><h3>' +
+      (currentFilter === 'pending' ? 'Tasdiqlash kutilayotgan rasxotlar yo\'q' :
+       currentFilter === 'approved' ? 'Tasdiqlangan rasxotlar yo\'q' : 'Rad etilgan rasxotlar yo\'q') +
+      '</h3><div style="font-size:13px">Yangilash uchun 🔄 tugmasini bosing</div></div>';
+    return;
+  }
+  lbl.textContent = DATA.length + ' ta rasxot';
+  c.innerHTML = DATA.map(r => renderCard(r)).join('');
+}
+
+function renderCard(r) {
+  const items = Array.isArray(r.items) ? r.items : JSON.parse(r.items || '[]');
+  const statusClass = 'status-' + r.status;
+  const statusLabel = { pending: '⏳ Kutilmoqda', approved: '✅ Tasdiqlangan', rejected: '❌ Rad etilgan' }[r.status] || r.status;
+  const dt = r.created_at ? new Date(r.created_at).toLocaleDateString('uz-UZ', {day:'2-digit',month:'2-digit',year:'2-digit'}) : '';
+  const prorabInfo = r.status === 'approved' && r.prorab_login
+    ? '<div style="font-size:11px;color:#10b981;margin-top:2px">✅ Tasdiqladi: ' + esc(r.prorab_login) + (r.prorab_at ? ' · ' + new Date(r.prorab_at).toLocaleDateString('uz-UZ') : '') + '</div>' : '';
+
+  const itemsHtml = items.map(it =>
+    '<div class="item-row"><span class="name">' + esc(it.mahsulot) + '<span class="olv">' + esc(it.olv||'') + '</span></span><span class="qty">' + it.miqdor + '</span></div>'
+  ).join('');
+
+  const actions = r.status === 'pending' ? `
+    <div class="act-bar">
+      <button class="btn btn-success btn-sm" onclick="openApprove('${r.id}')">✅ Tasdiqlash</button>
+      <button class="btn btn-red btn-sm" onclick="openReject('${r.id}')">❌ Rad etish</button>
+    </div>` : '';
+
+  const rejectInfo = r.reject_reason ? `
+    <div style="margin-top:8px;padding:8px 10px;background:#fef2f2;border-radius:8px;font-size:12px;color:#dc2626;border:1px solid #fee2e2">
+      💬 Rad sababi: <b>${esc(r.reject_reason)}</b>
+    </div>` : '';
+
+  return '<div class="card ' + r.status + '">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">' +
+      '<div>' +
+        '<div style="font-size:15px;font-weight:700">👷 ' + esc(r.brigada_name || '—') + '</div>' +
+        '<div style="font-size:11px;color:#64748b;margin-top:2px">📍 ' + esc(r.obyekt||'') + '  ·  🗓 ' + dt + '</div>' +
+        (r.skladchi_login ? '<div style="font-size:11px;color:#94a3b8;margin-top:1px">📦 Skladchi: ' + esc(r.skladchi_login) + '</div>' : '') +
+        prorabInfo +
+      '</div>' +
+      '<span class="' + statusClass + '">' + statusLabel + '</span>' +
+    '</div>' +
+    '<div class="items-box">' + itemsHtml + '</div>' +
+    (r.izoh ? '<div style="font-size:12px;color:#64748b;margin-top:6px">💬 ' + esc(r.izoh) + '</div>' : '') +
+    rejectInfo + actions +
+  '</div>';
+}
+
+// ── APPROVE MODAL ──
+function openApprove(id) {
+  const r = DATA.find(x => x.id === id);
+  if (!r) return;
+  pendingActionId = id;
+  const items = Array.isArray(r.items) ? r.items : JSON.parse(r.items || '[]');
+  document.getElementById('approve-desc').textContent = '👷 ' + (r.brigada_name||'—') + '  ·  📍 ' + (r.obyekt||'') + '  ·  ' + items.length + ' ta mahsulot';
+  // Populate ish_turi select
+  const sel = document.getElementById('approve-ish-turi');
+  sel.innerHTML = '<option value="">— Ish turini tanlang —</option>' +
+    ISH_TURLARI.map(t => `<option value="${esc(t.nom)}"${r.ish_turi === t.nom ? ' selected' : ''}>${esc(t.nom)}</option>`).join('');
+  document.getElementById('approve-msg').className = 'msg';
+  document.getElementById('approve-items').innerHTML = '<div class="items-box">' +
+    items.map(it => '<div class="item-row"><span class="name">' + esc(it.mahsulot) + ' <span class="olv">' + esc(it.olv||'') + '</span></span><span class="qty">' + it.miqdor + '</span></div>').join('') +
+    '</div>';
+  document.getElementById('approve-msg').style.display = 'none';
+  document.getElementById('approve-confirm-btn').disabled = false;
+  document.getElementById('approve-confirm-btn').textContent = '✅ Tasdiqlash';
+  document.getElementById('approve-modal').style.display = 'flex';
+}
+function closeApprove() { document.getElementById('approve-modal').style.display = 'none'; pendingActionId = null; }
+
+async function doApprove() {
+  if (!pendingActionId) return;
+  const ish_turi = document.getElementById('approve-ish-turi').value;
+  if (!ish_turi) {
+    const msg = document.getElementById('approve-msg');
+    msg.className = 'msg err'; msg.textContent = 'Ish turini tanlang!';
+    return;
+  }
+  const pass = document.getElementById('login-pass').value;
+  const btn = document.getElementById('approve-confirm-btn');
+  btn.disabled = true; btn.textContent = '⏳...';
+  const res = await api('/rasxot/' + pendingActionId + '/approve', { pass, ish_turi });
+  btn.disabled = false; btn.textContent = '✅ Tasdiqlash';
+  if (!res.ok) {
+    document.getElementById('approve-msg').className = 'msg err';
+    document.getElementById('approve-msg').textContent = res.error || 'Xato!';
+    return;
+  }
+  document.getElementById('approve-msg').className = 'msg ok';
+  document.getElementById('approve-msg').textContent = '✅ Tasdiqlandi! Jurnal yangilandi.';
+  setTimeout(() => { closeApprove(); showRxrMsg('✅ Rasxot tasdiqlandi va jurnalga chiqim yozildi!', 'ok'); loadList(); }, 1200);
+}
+
+// ── REJECT MODAL ──
+function openReject(id) {
+  const r = DATA.find(x => x.id === id);
+  if (!r) return;
+  pendingActionId = id;
+  document.getElementById('reject-desc').textContent = '👷 ' + (r.brigada_name||'—') + '  ·  📍 ' + (r.obyekt||'');
+  document.getElementById('reject-reason').value = '';
+  document.getElementById('reject-msg').style.display = 'none';
+  document.getElementById('reject-confirm-btn').disabled = false;
+  document.getElementById('reject-confirm-btn').textContent = '❌ Rad etish';
+  document.getElementById('reject-modal').style.display = 'flex';
+  setTimeout(() => document.getElementById('reject-reason').focus(), 200);
+}
+function closeReject() { document.getElementById('reject-modal').style.display = 'none'; pendingActionId = null; }
+
+async function doReject() {
+  if (!pendingActionId) return;
+  const pass = document.getElementById('login-pass').value;
+  const reason = document.getElementById('reject-reason').value.trim();
+  const btn = document.getElementById('reject-confirm-btn');
+  btn.disabled = true; btn.textContent = '⏳...';
+  const res = await api('/rasxot/' + pendingActionId + '/reject', { pass, reason });
+  btn.disabled = false; btn.textContent = '❌ Rad etish';
+  if (!res.ok) {
+    document.getElementById('reject-msg').className = 'msg err';
+    document.getElementById('reject-msg').textContent = res.error || 'Xato!';
+    return;
+  }
+  document.getElementById('reject-msg').className = 'msg ok';
+  document.getElementById('reject-msg').textContent = '❌ Rad etildi.';
+  setTimeout(() => { closeReject(); showRxrMsg('❌ Rasxot rad etildi.', 'ok'); loadList(); }, 1000);
+}
+
+function showRxrMsg(text, cls) {
+  const el = document.getElementById('rxr-msg');
+  el.className = 'msg ' + cls; el.textContent = text;
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+// ── ABYOM ──
+let AVDATA = [], avFilter = 'pending';
+function money(n){ return Math.round(Number(n)||0).toLocaleString('uz-UZ'); }
+
+function setMode(m) {
+  document.getElementById('mode-rasxot').style.display = m === 'rasxot' ? '' : 'none';
+  document.getElementById('mode-abyom').style.display = m === 'abyom' ? '' : 'none';
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  if (m === 'abyom') loadAbyom();
+}
+
+function setAvFilter(f) {
+  avFilter = f;
+  document.querySelectorAll('[data-af]').forEach(b => b.classList.toggle('active', b.dataset.af === f));
+  loadAbyom();
+}
+
+async function loadAbyom() {
+  document.getElementById('abyom-list').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  const q = avFilter === 'all' ? '' : ('?status=' + avFilter);
+  const res = await api('/abyom' + q);
+  AVDATA = res.ok ? (res.data || []) : [];
+  renderAbyomList();
+}
+
+function renderAbyomList() {
+  const c = document.getElementById('abyom-list');
+  const lbl = document.getElementById('av-count-label');
+  if (!AVDATA.length) {
+    lbl.textContent = '';
+    c.innerHTML = '<div class="empty"><div class="ico">📋</div><h3>Abyom yo\'q</h3></div>';
+    return;
+  }
+  lbl.textContent = AVDATA.length + ' ta abyom';
+  const stLabel = { pending:'⏳ Kutilmoqda', jarayonda:'💰 To‘lovda', yopildi:'✅ Yopildi', rejected:'❌ Rad etilgan' };
+  const stClass = { pending:'status-pending', jarayonda:'status-approved', yopildi:'status-approved', rejected:'status-rejected' };
+  c.innerHTML = AVDATA.map(a => {
+    const lines = (Array.isArray(a.lines)?a.lines:[]).map(l => [l.blok,l.qavat].filter(Boolean).join('/')).join(', ') || '—';
+    const dt = a.created_at ? new Date(a.created_at).toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit',year:'2-digit'}) : '';
+    const paid = Number(a.paid_summa)||0, jami = Number(a.jami_summa)||0;
+    const actions = a.status === 'pending' ? `
+      <div class="act-bar">
+        <button class="btn btn-success btn-sm" onclick="approveAv('${a.id}')">✅ Tasdiqlash</button>
+        <button class="btn btn-red btn-sm" onclick="rejectAv('${a.id}')">❌ Rad etish</button>
+      </div>` : '';
+    return '<div class="card ' + (a.status==='pending'?'pending':a.status==='rejected'?'rejected':'approved') + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">' +
+        '<div><div style="font-size:15px;font-weight:700">👷 ' + esc(a.brigada_name||'—') + '</div>' +
+        '<div style="font-size:11px;color:#64748b;margin-top:2px">📍 ' + esc(a.obyekt||'') + '  ·  🏗 ' + esc(lines) + '  ·  🗓 ' + dt + '</div></div>' +
+        '<span class="' + (stClass[a.status]||'status-pending') + '">' + (stLabel[a.status]||a.status) + '</span>' +
+      '</div>' +
+      (a.izoh ? '<div style="font-size:13px;margin:4px 0">📝 ' + esc(a.izoh) + '</div>' : '') +
+      (a.image_url ? '<a href="' + esc(a.image_url) + '" target="_blank" style="font-size:12px;color:#2563eb;margin-right:10px">📷 Rasm</a>' : '') +
+      '<button class="refresh-btn" style="font-size:11px;padding:3px 8px;margin-top:4px" onclick="toggleAvMat(\'' + a.id + '\')">📦 Materiallarni ko\'rish</button>' +
+      '<div id="avmat-' + a.id + '" style="display:none;margin-top:8px"></div>' +
+      '<div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9">' +
+        '<span style="font-size:13px;color:#64748b">Jami summa</span><b style="font-size:16px;color:#7c3aed">' + money(jami) + ' so\'m</b></div>' +
+      (paid>0 ? '<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:2px"><span style="color:#64748b">To\'landi / Qoldi</span><span><b style="color:#059669">'+money(paid)+'</b> / <b style="color:#dc2626">'+money(jami-paid)+'</b></span></div>' : '') +
+      (a.reject_reason ? '<div style="margin-top:6px;padding:8px;background:#fef2f2;border-radius:8px;font-size:12px;color:#dc2626">💬 ' + esc(a.reject_reason) + '</div>' : '') +
+      actions +
+    '</div>';
+  }).join('');
+}
+
+async function toggleAvMat(id) {
+  const box = document.getElementById('avmat-' + id);
+  if (!box) return;
+  if (box.style.display !== 'none') { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = '<div style="color:#9ca3af;font-size:12px">⏳ Yuklanmoqda...</div>';
+  const res = await api('/abyom/' + id + '/materials');
+  if (!res.ok) { box.innerHTML = '<div style="color:#dc2626;font-size:12px">' + (res.error || 'Xato') + '</div>'; return; }
+  const rows = res.data || [];
+  if (!rows.length) { box.innerHTML = '<div style="color:#9ca3af;font-size:12px">Material topilmadi</div>'; return; }
+  const tot = rows.reduce((s, r) => s + (Number(r.summa) || 0), 0);
+  box.innerHTML = '<div class="items-box"><div style="font-size:11px;color:#6b7280;font-weight:700;margin-bottom:4px">📦 Ishlatilgan materiallar</div>' +
+    rows.map(r => '<div class="item-row"><span class="name">' + esc(r.mahsulot) + ' <span class="olv">' + esc(r.olv||'') + '</span></span><span class="qty">' + r.miqdor + ' · ' + money(r.summa) + '</span></div>').join('') +
+    '<div class="item-row" style="font-weight:700"><span>JAMI material</span><span>' + money(tot) + ' so\'m</span></div></div>';
+}
+
+async function approveAv(id) {
+  if (!confirm('Abyomni tasdiqlaysizmi? Tasdiqlangach kassada to‘lov mumkin bo‘ladi.')) return;
+  const pass = document.getElementById('login-pass').value;
+  const res = await api('/abyom/' + id + '/approve', { pass });
+  if (!res.ok) { showRxrMsg(res.error || 'Xato!', 'err'); return; }
+  showRxrMsg('✅ Abyom tasdiqlandi!', 'ok');
+  loadAbyom();
+}
+
+async function rejectAv(id) {
+  const reason = prompt('Rad etish sababi:');
+  if (reason === null) return;
+  const pass = document.getElementById('login-pass').value;
+  const res = await api('/abyom/' + id + '/reject', { pass, reason });
+  if (!res.ok) { showRxrMsg(res.error || 'Xato!', 'err'); return; }
+  showRxrMsg('❌ Abyom rad etildi.', 'ok');
+  loadAbyom();
+}
+</script>
+</body>
+</html>

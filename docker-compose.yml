@@ -1,0 +1,32 @@
+# OmborPro — VPS uchun: ilova + PostgreSQL bitta to'plamda
+# Ishga tushirish:  docker compose up -d --build
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: omborpro
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d omborpro"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: always
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "80:3000"          # tashqaridan http://SERVER_IP orqali ochiladi
+    volumes:
+      - ./storage:/app/storage   # rasm/PDF fayllar serverda saqlanib qoladi
+
+volumes:
+  dbdata:                  # baza ma'lumotlari konteyner o'chsa ham yo'qolmaydi

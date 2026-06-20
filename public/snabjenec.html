@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f3f4f6">
+<title>🚚 Snabjenec</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f3f4f6; color: #111827; min-height: 100vh; padding: 12px; padding-bottom: 100px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; padding: 14px 8px; }
+  header h1 { font-size: 20px; margin-bottom: 4px; }
+  header .sub { font-size: 12px; color: #6b7280; }
+  header .worker { display: inline-block; margin-top: 8px; background: #10b98111; color: #059669; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; margin: 12px 0; background: #e5e7eb; padding: 4px; border-radius: 12px; border: 1px solid #d1d5db; }
+  .tab { flex: 1; padding: 10px 6px; text-align: center; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; border-radius: 8px; transition: all 0.15s; }
+  .tab.active { background: #10b98111; color: #059669; }
+
+  .count-bar { background: #ffffff; padding: 10px 14px; border-radius: 10px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; font-size: 13px; border: 1px solid #e5e7eb; }
+  .count-bar b { color: #d97706; font-size: 18px; }
+
+  .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .search-box { flex: 1 1 200px; position: relative; }
+  .search-box input { width: 100%; background: #ffffff; border: 1px solid #d1d5db; color: #111827; padding: 12px 14px 12px 40px; border-radius: 10px; font-size: 14px; outline: none; }
+  .search-box input:focus { border-color: #10b981; }
+  .search-box::before { content: "🔍"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; }
+  .sort-toggle { background: #ffffff; border: 1px solid #d1d5db; color: #374151; padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .sort-toggle.active { background: #10b98111; border-color: #10b981; color: #059669; }
+
+  .card { background: #ffffff; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; border: 1px solid #e5e7eb; transition: background 0.15s; }
+  .card.selected { background: #eef2ff; border-color: #6366f1; }
+  .card.selected { border-color: #10b981; background: #f0fdf4; }
+  .card-row { display: flex; gap: 10px; align-items: flex-start; }
+  .card-check { width: 24px; height: 24px; flex-shrink: 0; accent-color: #10b981; cursor: pointer; margin-top: 2px; }
+  .card-main { flex: 1; min-width: 0; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+  .prod { font-size: 16px; font-weight: 700; color: #111827; line-height: 1.3; flex: 1; word-break: break-word; }
+  .date { font-size: 11px; color: #9ca3af; white-space: nowrap; }
+
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
+  .meta-item { background: #f9fafb; padding: 6px 9px; border-radius: 7px; }
+  .meta-label { font-size: 9px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; }
+  .meta-value { font-weight: 600; color: #111827; margin-top: 2px; }
+  .meta-value.qty { color: #2563eb; font-size: 14px; }
+
+  .izoh { background: #f9fafb; padding: 7px 10px; border-radius: 8px; font-size: 11px; color: #374151; margin-top: 8px; border-left: 3px solid #f59e0b; }
+
+  .btn { padding: 13px 14px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 0.08s; }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-ok { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+  .btn-no { background: transparent; color: #ef4444; border: 1.5px solid #ef4444; }
+  .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+  .btn-sm { padding: 7px 10px; font-size: 12px; }
+
+  .empty { text-align: center; padding: 50px 20px; color: #9ca3af; }
+  .empty .ico { font-size: 44px; margin-bottom: 10px; }
+  .empty h3 { color: #111827; margin-bottom: 6px; }
+
+  .err { background: #fef2f2; border: 1px solid #ef4444; color: #dc2626; padding: 12px; border-radius: 10px; text-align: center; margin: 16px 0; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: #10b981; color: white; padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 14px; z-index: 999; transition: transform 0.3s; box-shadow: 0 4px 16px rgba(0,0,0,0.2); max-width: 90vw; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.err { background: #ef4444; }
+
+  .loading { text-align: center; padding: 40px; color: #9ca3af; }
+  .spinner { display: inline-block; width: 32px; height: 32px; border: 3px solid #d1d5db; border-top-color: #10b981; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Bottom action bar */
+  .action-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #ffffff; border-top: 1px solid #e5e7eb; padding: 12px; display: none; gap: 8px; z-index: 50; box-shadow: 0 -4px 16px rgba(0,0,0,0.1); }
+  .action-bar.show { display: flex; }
+  .action-bar .count-pill { background: #10b98111; color: #059669; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; display: flex; align-items: center; }
+  .action-bar .btn { flex: 1; }
+
+  /* Login overlay */
+  .login-overlay { position: fixed; inset: 0; background: rgba(243,244,246,0.95); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .login-card { background: #ffffff; border-radius: 16px; padding: 28px 24px; max-width: 380px; width: 100%; box-shadow: 0 12px 48px rgba(0,0,0,0.1); border: 1px solid #e5e7eb; text-align: center; }
+  .login-card h2 { font-size: 22px; margin-bottom: 8px; }
+  .login-card .hint { color: #6b7280; font-size: 13px; margin-bottom: 20px; }
+  .login-card input { width: 100%; background: #f9fafb; border: 2px solid #d1d5db; color: #111827; padding: 14px 16px; border-radius: 10px; font-size: 17px; font-weight: 600; outline: none; margin-bottom: 12px; text-align: center; letter-spacing: 2px; }
+  .login-card input:focus { border-color: #10b981; }
+  .login-card button { width: 100%; padding: 14px; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .login-card .err { color: #ef4444; font-size: 13px; margin-top: 8px; min-height: 18px; }
+
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 800; display: none; align-items: flex-end; padding: 0; }
+  .modal-bg.show { display: flex; }
+  .modal { background: #ffffff; width: 100%; max-width: 720px; margin: 0 auto; border-radius: 16px 16px 0 0; padding: 20px; max-height: 92vh; overflow-y: auto; box-shadow: 0 -4px 16px rgba(0,0,0,0.1); }
+  .modal h2 { margin-bottom: 16px; }
+  .modal .close { float: right; cursor: pointer; font-size: 22px; }
+  .modal input, .modal select, .modal textarea { width: 100%; background: #f9fafb; border: 1.5px solid #d1d5db; color: #111827; padding: 11px 12px; border-radius: 9px; font-size: 14px; outline: none; }
+  .modal input:focus, .modal select:focus { border-color: #10b981; }
+  .modal .items-preview { background: #f9fafb; border-radius: 10px; padding: 10px; max-height: 200px; overflow-y: auto; font-size: 12px; }
+  .modal .items-preview .row { padding: 6px 0; border-bottom: 1px solid #e5e7eb; }
+  .modal .items-preview .row:last-child { border-bottom: none; }
+  .modal .checkbox-row { display: flex; align-items: center; gap: 10px; background: #f9fafb; padding: 11px; border-radius: 9px; margin-top: 12px; }
+  .modal .checkbox-row input { width: 20px; height: 20px; accent-color: #10b981; }
+  .modal .modal-actions { display: flex; gap: 8px; margin-top: 18px; }
+
+  /* Nakladnoy card */
+  .nkl-card { background: #ffffff; border-radius: 12px; padding: 14px; margin-bottom: 10px; border: 1px solid #e5e7eb; }
+  .nkl-card .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .nkl-card .firma { font-size: 15px; font-weight: 700; color: #111827; }
+  .nkl-card .status { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+  .st-pending { background: #fef3c7; color: #92400e; }
+  .st-confirmed { background: #dbeafe; color: #1e40af; }
+  .st-accepted { background: #d1fae5; color: #065f46; }
+
+  .nkl-card .info { font-size: 11px; color: #6b7280; margin-top: 6px; display: flex; justify-content: space-between; }
+  .nkl-card .links { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .nkl-card .links a { flex: 1; min-width: 140px; padding: 9px 10px; background: #f9fafb; border: 1px solid #d1d5db; border-radius: 8px; color: #374151; text-decoration: none; font-size: 12px; font-weight: 600; text-align: center; }
+  .nkl-card .links a:hover { border-color: #10b981; color: #10b981; }
+
+  @media (min-width: 540px) { .meta { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🚚 Snabjenec</h1>
+    <div class="sub">Yetkazib berish boshqaruvi</div>
+    <div class="worker" id="worker-name">…</div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="distribute" onclick="setTab('distribute')">📦 Taqsimlash</div>
+    <div class="tab" data-tab="nakladnoy" onclick="setTab('nakladnoy')">🧾 Nakladnoylar</div>
+  </div>
+
+  <!-- TAB 1: Taqsimlash -->
+  <div id="view-distribute">
+    <div class="count-bar">
+      <span>📦 Zayavkalar</span>
+      <b id="count-d">0</b>
+    </div>
+    <div class="toolbar">
+      <label class="search-box" style="flex:1">
+        <input type="search" id="search" placeholder="Qidirish..." oninput="renderDist()" autocomplete="off">
+      </label>
+    </div>
+    <div id="list-d"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <!-- TAB 2: Nakladnoylar -->
+  <div id="view-nakladnoy" style="display:none">
+    <div class="count-bar">
+      <span>🧾 Jami nakladnoylar</span>
+      <b id="count-n">0</b>
+    </div>
+    <div id="list-n"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+</div>
+
+<!-- Bottom action bar (taqsimlash uchun) -->
+<div class="action-bar" id="action-bar">
+  <div class="count-pill"><span id="sel-count">0</span> ta</div>
+  <button class="btn btn-blue" onclick="openDistModal()">✅ Biriktirish</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Login overlay -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-card">
+    <div style="font-size:48px;margin-bottom:8px">🔐</div>
+    <h2>Parolingizni kiriting</h2>
+    <div class="hint">Tizim parolingiz bilan kiring</div>
+    <input type="password" id="pass-input" placeholder="••••••" autocomplete="current-password">
+    <button id="pass-btn" onclick="doLogin()">KIRISH</button>
+    <div class="err" id="pass-err"></div>
+  </div>
+</div>
+
+<!-- Distribution Modal -->
+<div class="modal-bg" id="dist-modal">
+  <div class="modal">
+    <h2>📦 Firmaga biriktirish</h2>
+    <div class="hint">Tanlangan mahsulotlar uchun firma (kontragent) tanlang</div>
+
+    <label>Firma (kontragent) <span id="firma-match-hint" style="font-size:11px;color:#94a3b8;font-weight:normal"></span></label>
+    <div style="position:relative">
+      <input type="text" id="dist-firma" placeholder="🔍 Firma nomini yozing..." oninput="onFirmaInput();filterDistFirma()" onfocus="filterDistFirma()" onblur="setTimeout(()=>{var d=document.getElementById('dist-firma-dd');if(d)d.style.display='none'},200)" autocomplete="off">
+      <div id="dist-firma-dd" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #d1d5db;border-radius:8px;z-index:200;max-height:180px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,0.12);display:none"></div>
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="dist-self" onchange="onSelfChange()">
+      <label for="dist-self" style="margin:0;font-size:13px;color:#e2e8f0;font-weight:600;cursor:pointer">
+        🚛 O'zim olib kelaman (self-delivery)
+      </label>
+    </div>
+
+    <label>Obyekt</label>
+    <div style="position:relative;margin-bottom:2px">
+      <input type="text" id="dist-obyekt" placeholder="🔍 Obyektni yozing yoki tanlang..." oninput="filterDistObyekt()" onfocus="filterDistObyekt()" onblur="setTimeout(()=>{var d=document.getElementById('dist-obyekt-dd');if(d)d.style.display='none'},200)" autocomplete="off">
+      <div id="dist-obyekt-dd" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #d1d5db;border-radius:8px;z-index:200;max-height:180px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,0.12);display:none"></div>
+    </div>
+
+    <label>Izoh (ixtiyoriy)</label>
+    <textarea id="dist-izoh" rows="2" placeholder="Qo'shimcha ma'lumot"></textarea>
+
+    <label>Tanlangan mahsulotlar</label>
+    <div class="items-preview" id="dist-items"></div>
+
+    <div class="modal-actions">
+      <button class="btn btn-no" onclick="closeDistModal()">Bekor</button>
+      <button class="btn btn-ok" id="dist-submit" onclick="submitDistribute()" style="flex:2">✅ Yaratish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Nakladnoy Modal -->
+<div class="modal-bg" id="edit-nkl-modal">
+  <div class="modal">
+    <span class="close" onclick="closeEditNkl()">✕</span>
+    <h2>✏️ Nakladnoyni tahrirlash</h2>
+    <input type="hidden" id="edit-nkl-id">
+
+    <label>Firma (kontragent) <span style="color:#ef4444">*</span></label>
+    <div style="position:relative;margin-bottom:2px">
+      <input type="text" id="edit-firma" placeholder="🔍 Firma nomini yozing..." oninput="filterEditFirma();if(document.getElementById('edit-firma').value!==MY_NAME)document.getElementById('edit-self').checked=false;" onfocus="filterEditFirma()" onblur="setTimeout(()=>{var d=document.getElementById('edit-firma-dd');if(d)d.style.display='none'},200)" autocomplete="off" style="padding-right:32px">
+      <button type="button" onmousedown="document.getElementById('edit-firma').value='';document.getElementById('edit-firma-dd').style.display='none';document.getElementById('edit-self').checked=false;" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9ca3af;font-size:18px;line-height:1;padding:2px 4px" title="Tozalash">×</button>
+      <div id="edit-firma-dd" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #d1d5db;border-radius:8px;z-index:200;max-height:200px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,0.12);display:none"></div>
+    </div>
+
+    <label style="margin-top:12px">Obyekt</label>
+    <div style="position:relative;margin-bottom:2px">
+      <input type="text" id="edit-obyekt" placeholder="🔍 Obyektni yozing yoki tanlang..." oninput="filterEditObyekt()" onfocus="filterEditObyekt()" onblur="setTimeout(()=>{var d=document.getElementById('edit-obyekt-dd');if(d)d.style.display='none'},200)" autocomplete="off" style="padding-right:32px">
+      <button type="button" onmousedown="document.getElementById('edit-obyekt').value='';document.getElementById('edit-obyekt-dd').style.display='none'" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9ca3af;font-size:18px;line-height:1;padding:2px 4px" title="Tozalash">×</button>
+      <div id="edit-obyekt-dd" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #d1d5db;border-radius:8px;z-index:200;max-height:200px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,0.12);display:none"></div>
+    </div>
+
+    <label style="margin-top:12px">Izoh (ixtiyoriy)</label>
+    <textarea id="edit-izoh" rows="2" placeholder="Qo'shimcha ma'lumot"></textarea>
+
+    <div class="checkbox-row" style="margin-top:10px">
+      <input type="checkbox" id="edit-self" onchange="if(this.checked){document.getElementById('edit-firma').value=MY_NAME;document.getElementById('edit-firma-dd').style.display='none';}else{if(document.getElementById('edit-firma').value===MY_NAME)document.getElementById('edit-firma').value='';}">
+      <label for="edit-self" style="margin:0;font-size:13px;color:#374151;font-weight:600;cursor:pointer">🚛 O'zim olib kelaman (self-delivery)</label>
+    </div>
+    <div id="edit-nkl-msg" style="font-size:13px;margin-top:8px;min-height:18px"></div>
+    <div class="modal-actions" style="margin-top:14px">
+      <button class="btn btn-no" onclick="closeEditNkl()">Bekor</button>
+      <button class="btn btn-ok" id="edit-nkl-submit" onclick="submitEditNkl()" style="flex:2">💾 Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOKEN = location.pathname.split('/').pop();
+const SS_KEY = 'snb_pass_' + TOKEN.slice(0, 12);
+let PASS = '';
+let MY_NAME = '';
+let TAB = 'distribute';
+let SORT_MODE = 'az';
+let UNDISTRIBUTED = [];   // zayavkalar
+let FIRMS = [];
+let OBYEKTLAR = [];
+let NAKLADNOY = [];
+let SELECTED = new Set(); // zayavka_id
+
+function esc(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtNum(n) { if (!isFinite(n)) return '0'; return Number(n).toLocaleString('ru-RU').replace(/,/g, ' '); }
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─── Login ───
+async function doLogin() {
+  const inp = document.getElementById('pass-input');
+  const btn = document.getElementById('pass-btn');
+  const err = document.getElementById('pass-err');
+  const pass = (inp.value || '').trim();
+  if (!pass) { err.textContent = 'Parolni kiriting'; inp.focus(); return; }
+  err.textContent = '';
+  btn.disabled = true; btn.textContent = '⏳ Tekshirilmoqda...';
+  try {
+    const r = await fetch('/api/worker/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: TOKEN, pass })
+    });
+    const json = await r.json();
+    if (!json.ok) {
+      err.textContent = '❌ ' + (json.error || 'Parol noto\'g\'ri');
+      btn.disabled = false; btn.textContent = 'KIRISH';
+      inp.focus(); inp.select();
+      return;
+    }
+    PASS = pass;
+    MY_NAME = json.worker?.login || '';
+    try { sessionStorage.setItem(SS_KEY, pass); } catch(e) {}
+    document.getElementById('login-overlay').style.display = 'none';
+    btn.disabled = false; btn.textContent = 'KIRISH';
+    document.getElementById('worker-name').textContent = '👤 ' + MY_NAME;
+    loadAll();
+  } catch (e) {
+    err.textContent = '🔌 Tarmoq xatosi: ' + e.message;
+    btn.disabled = false; btn.textContent = 'KIRISH';
+  }
+}
+function logout() {
+  PASS = '';
+  try { sessionStorage.removeItem(SS_KEY); } catch(e) {}
+  document.getElementById('pass-input').value = '';
+  document.getElementById('login-overlay').style.display = 'flex';
+}
+
+// ─── Tab switching ───
+function setTab(t) {
+  TAB = t;
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.tab === t));
+  document.getElementById('view-distribute').style.display = t === 'distribute' ? '' : 'none';
+  document.getElementById('view-nakladnoy').style.display = t === 'nakladnoy' ? '' : 'none';
+  if (t === 'distribute') renderDist();
+  else renderNkl();
+}
+
+function setSort(mode) {
+  SORT_MODE = mode;
+  document.getElementById('sort-az').classList.toggle('active', mode === 'az');
+  document.getElementById('sort-obj').classList.toggle('active', mode === 'obj');
+  renderDist();
+}
+
+// ─── Load data ───
+async function loadAll() {
+  await Promise.all([loadUndistributed(), loadFirms(), loadNakladnoy()]);
+  buildObyektlar();
+}
+function buildObyektlar() {
+  const set = new Set();
+  UNDISTRIBUTED.forEach(z => { if(z.obyekt) set.add(z.obyekt); });
+  NAKLADNOY.forEach(n => { if(n.obyekt) set.add(n.obyekt); });
+  // Serverdan ham yuklashga harakat
+  fetch('/api/worker/obyektlar?token=' + encodeURIComponent(TOKEN))
+    .then(r => r.json())
+    .then(j => { if(j.ok && j.data) { j.data.filter(o=>o&&o!=='Barchasi').forEach(o=>set.add(o)); OBYEKTLAR = [...set].sort(); } })
+    .catch(() => {});
+  OBYEKTLAR = [...set].sort();
+}
+async function loadUndistributed() {
+  try {
+    const r = await fetch('/api/worker/zayavka-undistributed?token=' + encodeURIComponent(TOKEN));
+    const j = await r.json();
+    if (!j.ok) { document.getElementById('list-d').innerHTML = '<div class="err">⚠️ ' + esc(j.error) + '</div>'; return; }
+    UNDISTRIBUTED = j.data || [];
+    renderDist();
+  } catch (e) {
+    document.getElementById('list-d').innerHTML = '<div class="err">🔌 ' + esc(e.message) + '</div>';
+  }
+}
+async function loadFirms() {
+  try {
+    const r = await fetch('/api/worker/firms?token=' + encodeURIComponent(TOKEN));
+    const j = await r.json();
+    if (j.ok) FIRMS = j.data || [];
+  } catch (e) { console.error('Firms load:', e); }
+}
+async function loadNakladnoy() {
+  try {
+    const r = await fetch('/api/worker/nakladnoy?token=' + encodeURIComponent(TOKEN));
+    const j = await r.json();
+    if (j.ok) NAKLADNOY = j.data || [];
+    if (TAB === 'nakladnoy') renderNkl();
+  } catch (e) { console.error('Nkl load:', e); }
+}
+
+// ─── Render: Distribute tab ───
+function renderDist() {
+  const q = (document.getElementById('search')?.value || '').trim().toLowerCase();
+  let items = UNDISTRIBUTED.slice();
+  if (q) {
+    items = items.filter(z =>
+      (z.mahsulot||'').toLowerCase().includes(q) ||
+      (z.obyekt||'').toLowerCase().includes(q) ||
+      (z.izoh||'').toLowerCase().includes(q));
+  }
+  if (SORT_MODE === 'az') items.sort((a,b) => (a.mahsulot||'').localeCompare(b.mahsulot||'', 'uz'));
+  else items.sort((a,b) => (a.obyekt||'').localeCompare(b.obyekt||'', 'uz') || (a.mahsulot||'').localeCompare(b.mahsulot||'', 'uz'));
+
+  document.getElementById('count-d').textContent = items.length;
+  const list = document.getElementById('list-d');
+  if (!items.length) {
+    list.innerHTML = '<div class="empty"><div class="ico">✨</div><h3>Hammasi taqsimlandi!</h3><div>Barcha zayavkalar firmaga biriktirilgan</div></div>';
+    updateActionBar();
+    return;
+  }
+  list.innerHTML = items.map(z => {
+    const sel = SELECTED.has(z.id);
+    const imgSrc = z.image_path || (z.images && z.images.length ? z.images[0] : '');
+    const imgEl = imgSrc
+      ? `<img src="${esc(imgSrc)}" onclick="event.stopPropagation();window.open('${esc(imgSrc)}','_blank')" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb;flex-shrink:0;cursor:pointer" title="Rasmni ko'rish">`
+      : '';
+    return `
+      <div class="card ${sel?'selected':''}" data-id="${esc(z.id)}" onclick="toggleSel('${esc(z.id)}', !SELECTED.has('${esc(z.id)}'))" style="cursor:pointer;padding:12px 14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="checkbox" class="card-check" ${sel?'checked':''} onclick="event.stopPropagation()" onchange="toggleSel('${esc(z.id)}', this.checked)" style="width:18px;height:18px;flex-shrink:0;cursor:pointer">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:15px;font-weight:600;color:#111827;line-height:1.3">${esc(z.mahsulot)}</div>
+            <div style="font-size:13px;color:#2563eb;font-weight:700;margin-top:3px">${fmtNum(z.miqdor || 0)} <span style="color:#6b7280;font-weight:400">${esc(z.olv||'')}</span></div>
+            <div style="font-size:11px;color:#9ca3af;margin-top:2px">📍 ${esc(z.obyekt||'')} · ${esc(z.sana||'')}</div>
+            ${z.schot_nomi ? `<div style="font-size:11px;color:#059669;margin-top:2px">💳 ${esc(z.schot_nomi)}</div>` : ''}
+          </div>
+          ${imgEl}
+        </div>
+      </div>`;
+  }).join('');
+  updateActionBar();
+}
+
+function toggleSel(id, on) {
+  if (on) SELECTED.add(id); else SELECTED.delete(id);
+  const card = document.querySelector(`.card[data-id="${id}"]`);
+  if (card) card.classList.toggle('selected', on);
+  updateActionBar();
+}
+function updateActionBar() {
+  const n = SELECTED.size;
+  document.getElementById('sel-count').textContent = n;
+  document.getElementById('action-bar').classList.toggle('show', n > 0);
+}
+
+// ─── Render: Nakladnoylar tab ───
+function renderNkl() {
+  document.getElementById('count-n').textContent = NAKLADNOY.length;
+  const list = document.getElementById('list-n');
+  if (!NAKLADNOY.length) {
+    list.innerHTML = '<div class="empty"><div class="ico">🧾</div><h3>Hozircha nakladnoy yo\'q</h3><div>Birinchi taqsimlashni yarating</div></div>';
+    return;
+  }
+  list.innerHTML = NAKLADNOY.map(n => {
+    const stClass = n.status === 'pending' ? 'st-pending' : n.status === 'confirmed' ? 'st-confirmed' : 'st-accepted';
+    const stText = n.status === 'pending' ? '⏳ Kutilmoqda' : n.status === 'confirmed' ? '✅ Tasdiqlangan' : '📦 Qabul qilingan';
+    const postUrl = location.origin + '/postavshik/' + n.postavshik_token;
+    const nklUrl = location.origin + '/nakladnoy/' + n.postavshik_token;
+    const isPending = n.status === 'pending';
+    return `
+      <div class="nkl-card">
+        <div class="top">
+          <div style="font-size:15px;font-weight:700;color:#111827">${esc(n.firma_nomi)} ${n.self_delivery?'🚛':''}</div>
+          <div class="status ${stClass}">${stText}</div>
+        </div>
+        <div class="info">
+          ${n.obyekt ? `🏢 <b>${esc(n.obyekt)}</b> · ` : ''}
+          ${n.total_summa > 0 ? `💰 <b>${fmtNum(n.total_summa)} so'm</b>` : '—'}
+        </div>
+        ${n.schot_nomi ? `<div class="info" style="color:#059669">💳 <b>${esc(n.schot_nomi)}</b>${n.schot_inn ? ` · INN: ${esc(n.schot_inn)}` : ''}</div>` : ''}
+        <div class="info" style="font-size:11px;color:#64748b">
+          ID: ${esc(n.id)} · ${new Date(n.created_at).toLocaleString('uz-UZ')}
+        </div>
+        <div class="links">
+          <a href="${esc(postUrl)}" target="_blank">🔗 Postavshik URL</a>
+          ${!isPending ? `<a href="${esc(nklUrl)}" target="_blank">📄 Nakladnoy (QR)</a>` : ''}
+          <a href="javascript:void(0)" onclick="copyLink('${esc(postUrl)}')">📋 Nusxa</a>
+        </div>
+        ${isPending ? `
+        <div style="display:flex;gap:6px;margin-top:10px">
+          <button class="btn btn-sm" style="flex:1;background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;border-radius:8px;padding:9px 10px;font-size:13px;font-weight:600;cursor:pointer" onclick="openEditNkl('${esc(n.id)}')">✏️ Tahrirlash</button>
+          <button class="btn btn-sm" style="flex:1;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:8px;padding:9px 10px;font-size:13px;font-weight:600;cursor:pointer" onclick="cancelNkl('${esc(n.id)}','${esc(n.firma_nomi)}')">🗑 Bekor qilish</button>
+        </div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+function copyLink(url) {
+  // navigator.clipboard faqat HTTPS/localhost da — LAN IP (http) uchun execCommand fallback
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => toast('Havola nusxalandi!')).catch(() => copyFallback(url));
+  } else {
+    copyFallback(url);
+  }
+}
+function copyFallback(url) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('Havola nusxalandi!');
+  } catch(e) { prompt('Nusxalang (Ctrl+C):', url); }
+}
+
+// ─── Nakladnoy: bekor qilish ───
+async function cancelNkl(id, firma) {
+  if (!confirm(`"${firma}" nakladnoyini bekor qilmoqchimisiz?\nMahsulotlar taqsimlanmagan ro'yxatga qaytadi.`)) return;
+  try {
+    const r = await fetch('/api/worker/nakladnoy/' + encodeURIComponent(id) + '?token=' + encodeURIComponent(TOKEN) + '&pass=' + encodeURIComponent(PASS), {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pass: PASS })
+    });
+    const j = await r.json();
+    if (r.status === 401) { logout(); return; }
+    if (!j.ok) { toast(j.error || 'Xato', true); return; }
+    toast('Nakladnoy bekor qilindi');
+    await Promise.all([loadNakladnoy(), loadUndistributed()]);
+  } catch (e) { toast('Xato: ' + e.message, true); }
+}
+
+// ─── Nakladnoy: tahrirlash ───
+function openEditNkl(id) {
+  const n = NAKLADNOY.find(x => x.id === id);
+  if (!n) return;
+  document.getElementById('edit-nkl-id').value = id;
+  document.getElementById('edit-firma').value = n.firma_nomi || '';
+  document.getElementById('edit-obyekt').value = n.obyekt || '';
+  document.getElementById('edit-izoh').value = '';
+  document.getElementById('edit-self').checked = !!n.self_delivery;
+  document.getElementById('edit-nkl-msg').textContent = '';
+  document.getElementById('edit-nkl-modal').classList.add('show');
+}
+function closeEditNkl() {
+  document.getElementById('edit-nkl-modal').classList.remove('show');
+}
+function filterEditFirma() {
+  const inp = document.getElementById('edit-firma'), dd = document.getElementById('edit-firma-dd');
+  if(!inp||!dd) return;
+  const q = inp.value.toLowerCase();
+  const list = FIRMS.filter(f=>(f.name||'').toLowerCase().includes(q)).slice(0,25);
+  if(!list.length){dd.style.display='none';return;}
+  dd.innerHTML = list.map(f=>`<div style="padding:10px 12px;cursor:pointer;font-size:14px;border-bottom:1px solid #f3f4f6;color:#111827" onmousedown="selEditFirma('${esc(f.name||'')}')">${esc(f.name||'')}</div>`).join('');
+  dd.style.display='block';
+}
+function selEditFirma(name) {
+  document.getElementById('edit-firma').value = name;
+  const dd = document.getElementById('edit-firma-dd'); if(dd) dd.style.display='none';
+  if (name !== MY_NAME) document.getElementById('edit-self').checked = false;
+}
+function filterEditObyekt() {
+  const inp = document.getElementById('edit-obyekt'), dd = document.getElementById('edit-obyekt-dd');
+  if(!inp||!dd) return;
+  const q = inp.value.toLowerCase();
+  const list = OBYEKTLAR.filter(o=>o.toLowerCase().includes(q)).slice(0,20);
+  if(!list.length){dd.style.display='none';return;}
+  dd.innerHTML = list.map(o=>`<div style="padding:10px 12px;cursor:pointer;font-size:14px;border-bottom:1px solid #f3f4f6;color:#111827" onmousedown="selEditObyekt('${esc(o)}')">${esc(o)}</div>`).join('');
+  dd.style.display='block';
+}
+function selEditObyekt(name) {
+  document.getElementById('edit-obyekt').value = name;
+  const dd = document.getElementById('edit-obyekt-dd'); if(dd) dd.style.display='none';
+}
+async function submitEditNkl() {
+  const id = document.getElementById('edit-nkl-id').value;
+  const firma_nomi = (document.getElementById('edit-firma').value || '').trim();
+  const obyekt = (document.getElementById('edit-obyekt').value || '').trim();
+  const izoh = (document.getElementById('edit-izoh').value || '').trim();
+  const self_delivery = document.getElementById('edit-self').checked;
+  const msgEl = document.getElementById('edit-nkl-msg');
+  if (!firma_nomi) {
+    msgEl.style.color='#dc2626'; msgEl.textContent='❗ Firma tanlash majburiy!';
+    document.getElementById('edit-firma').focus(); return;
+  }
+  const btn = document.getElementById('edit-nkl-submit');
+  btn.disabled = true; btn.textContent = '⏳...';
+  try {
+    const r = await fetch('/api/worker/nakladnoy/' + encodeURIComponent(id) + '?token=' + encodeURIComponent(TOKEN), {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pass: PASS, firma_nomi, obyekt, izoh, self_delivery })
+    });
+    const j = await r.json();
+    if (r.status === 401) { logout(); return; }
+    btn.disabled = false; btn.textContent = '💾 Saqlash';
+    if (!j.ok) { msgEl.style.color='#dc2626'; msgEl.textContent = j.error || 'Xato!'; return; }
+    msgEl.style.color='#10b981'; msgEl.textContent = '✅ Saqlandi!';
+    setTimeout(() => { closeEditNkl(); loadNakladnoy(); }, 800);
+  } catch (e) {
+    btn.disabled = false; btn.textContent = '💾 Saqlash';
+    msgEl.style.color='#dc2626'; msgEl.textContent = 'Xato: ' + e.message;
+  }
+}
+
+// ─── Decline (rad qilish) ───
+async function declineZ(id, btn) {
+  if (!confirm('Bu zayavkani "Kelmadi" deb belgilash?')) return;
+  btn.disabled = true; btn.textContent = '⏳';
+  try {
+    const r = await fetch('/api/worker/zayavka/' + encodeURIComponent(id) + '/decline', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: TOKEN, pass: PASS })
+    });
+    const j = await r.json();
+    if (r.status === 401) { logout(); return; }
+    if (!j.ok) { toast(j.error || 'Xato', true); btn.disabled = false; btn.textContent = '❌ Yo\'q'; return; }
+    SELECTED.delete(id);
+    toast('Belgilandi');
+    await loadUndistributed();
+  } catch (e) {
+    toast('Xato: ' + e.message, true);
+    btn.disabled = false; btn.textContent = '❌ Yo\'q';
+  }
+}
+
+// ─── Distribute modal ───
+function filterDistFirma() {
+  const inp = document.getElementById('dist-firma'), dd = document.getElementById('dist-firma-dd');
+  if(!inp||!dd) return;
+  const q = inp.value.toLowerCase();
+  const list = FIRMS.filter(f=>(f.name||'').toLowerCase().includes(q)).slice(0,20);
+  if(!list.length){dd.style.display='none';return;}
+  dd.innerHTML = list.map(f=>`<div style="padding:10px 12px;cursor:pointer;font-size:14px;border-bottom:1px solid #f3f4f6;color:#111827" onmousedown="selDistFirma('${esc(f.name||'')}')">${esc(f.name||'')}</div>`).join('');
+  dd.style.display='block';
+}
+function selDistFirma(name) {
+  document.getElementById('dist-firma').value = name;
+  const dd = document.getElementById('dist-firma-dd'); if(dd) dd.style.display='none';
+  onFirmaInput();
+}
+function filterDistObyekt() {
+  const inp = document.getElementById('dist-obyekt'), dd = document.getElementById('dist-obyekt-dd');
+  if(!inp||!dd) return;
+  const q = inp.value.toLowerCase();
+  const list = OBYEKTLAR.filter(o=>o.toLowerCase().includes(q)).slice(0,20);
+  if(!list.length){dd.style.display='none';return;}
+  dd.innerHTML = list.map(o=>`<div style="padding:10px 12px;cursor:pointer;font-size:14px;border-bottom:1px solid #f3f4f6;color:#111827" onmousedown="selDistObyekt('${esc(o)}')">${esc(o)}</div>`).join('');
+  dd.style.display='block';
+}
+function selDistObyekt(name) {
+  document.getElementById('dist-obyekt').value = name;
+  const dd = document.getElementById('dist-obyekt-dd'); if(dd) dd.style.display='none';
+}
+
+function openDistModal() {
+  if (!SELECTED.size) return;
+  document.getElementById('dist-firma').value = '';
+  document.getElementById('firma-match-hint').textContent = '';
+  document.getElementById('dist-self').checked = false;
+  document.getElementById('dist-obyekt').value = '';
+  document.getElementById('dist-izoh').value = '';
+
+  const items = UNDISTRIBUTED.filter(z => SELECTED.has(z.id));
+  document.getElementById('dist-items').innerHTML = items.map(z =>
+    `<div class="row"><b>${esc(z.mahsulot)}</b> — ${fmtNum(z.miqdor)} ${esc(z.olv)} · ${esc(z.obyekt||'—')}</div>`
+  ).join('');
+
+  document.getElementById('dist-modal').classList.add('show');
+}
+function closeDistModal() {
+  document.getElementById('dist-modal').classList.remove('show');
+}
+function onFirmaInput() {
+  // Yozilgan matn — mavjud firma'ga mos keladimi tekshirib, ko'rsatma beramiz
+  const txt = (document.getElementById('dist-firma').value || '').trim();
+  const hint = document.getElementById('firma-match-hint');
+  if (!txt) { hint.textContent = ''; return; }
+  const exact = FIRMS.find(f => (f.name || '').toLowerCase() === txt.toLowerCase());
+  if (exact) {
+    hint.textContent = '✅ Mavjud firma';
+    hint.style.color = '#10b981';
+  } else {
+    hint.textContent = '➕ Yangi firma sifatida qo\'shiladi';
+    hint.style.color = '#f59e0b';
+  }
+}
+function onSelfChange() {
+  const on = document.getElementById('dist-self').checked;
+  if (on) {
+    // O'zim olib kelaman — o'z ismimni avto qo'yamiz
+    const inp = document.getElementById('dist-firma');
+    if (!inp.value.trim()) {
+      inp.value = (document.getElementById('worker-name').textContent || '').replace('👤 ', '').trim();
+    }
+    onFirmaInput();
+  }
+}
+
+async function submitDistribute() {
+  const firmaText = (document.getElementById('dist-firma').value || '').trim();
+  if (!firmaText) { toast('Firma nomini kiriting yoki tanlang!', true); return; }
+  // Mavjud firma'ga mos keladimi?
+  const exact = FIRMS.find(f => (f.name || '').toLowerCase() === firmaText.toLowerCase());
+  let firma_id = null, firma_nomi = firmaText;
+  if (exact) { firma_id = exact.id; firma_nomi = exact.name; }
+  const self_delivery = document.getElementById('dist-self').checked;
+  const obyekt = document.getElementById('dist-obyekt').value.trim();
+  const izoh = document.getElementById('dist-izoh').value.trim();
+
+  const items = UNDISTRIBUTED.filter(z => SELECTED.has(z.id)).map(z => ({
+    zayavka_id: z.id, mahsulot: z.mahsulot, miqdor: z.miqdor, olv: z.olv, obyekt: z.obyekt, izoh: z.izoh
+  }));
+
+  const btn = document.getElementById('dist-submit');
+  btn.disabled = true; btn.textContent = '⏳ Yaratilmoqda...';
+  try {
+    const r = await fetch('/api/worker/distribute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        token: TOKEN, pass: PASS,
+        distributions: [{ firma_id, firma_nomi, obyekt, self_delivery, izoh, items }]
+      })
+    });
+    const j = await r.json();
+    if (r.status === 401) { logout(); return; }
+    if (!j.ok) { toast(j.error || 'Xato', true); btn.disabled = false; btn.textContent = '✅ Yaratish'; return; }
+    const created = j.data?.created || [];
+    toast(`✅ ${created.length} ta nakladnoy yaratildi!`);
+    SELECTED.clear();
+    closeDistModal();
+    await Promise.all([loadUndistributed(), loadNakladnoy()]);
+    btn.disabled = false; btn.textContent = '✅ Yaratish';
+  } catch (e) {
+    toast('Xato: ' + e.message, true);
+    btn.disabled = false; btn.textContent = '✅ Yaratish';
+  }
+}
+
+// ─── Init ───
+(function init() {
+  const inp = document.getElementById('pass-input');
+  if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+  let saved = '';
+  try { saved = sessionStorage.getItem(SS_KEY) || ''; } catch(e) {}
+  if (saved) {
+    PASS = saved;
+    inp.value = saved;
+    doLogin();
+  }
+  setInterval(() => { if (PASS) loadAll(); }, 60000);
+})();
+
+function groupKey(item) {
+  if (item.assignment_group) return 'grp:' + item.assignment_group;
+  const created = item.created_at ? String(item.created_at).slice(0, 16) : '';
+  return [item.operator || '', item.obyekt || '', item.sana || '', item.tomon || '', created].join('|');
+}
+
+function groupedUndistributed(items) {
+  const list = [];
+  const map = new Map();
+  items.forEach((item) => {
+    const key = groupKey(item);
+    if (!map.has(key)) {
+      const group = { key, leader: item, items: [] };
+      map.set(key, group);
+      list.push(group);
+    }
+    map.get(key).items.push(item);
+  });
+  return list;
+}
+
+let OPEN_GROUPS = new Set();
+
+renderDist = function renderDistGrouped() {
+  const q = (document.getElementById('search')?.value || '').trim().toLowerCase();
+  let items = UNDISTRIBUTED.slice();
+  if (q) {
+    items = items.filter(z =>
+      (z.mahsulot||'').toLowerCase().includes(q) ||
+      (z.obyekt||'').toLowerCase().includes(q) ||
+      (z.izoh||'').toLowerCase().includes(q) ||
+      (z.operator||'').toLowerCase().includes(q));
+  }
+  if (SORT_MODE === 'az') items.sort((a,b) => (a.mahsulot||'').localeCompare(b.mahsulot||'', 'uz'));
+  else items.sort((a,b) => (a.obyekt||'').localeCompare(b.obyekt||'', 'uz') || (a.mahsulot||'').localeCompare(b.mahsulot||'', 'uz'));
+  document.getElementById('count-d').textContent = items.length;
+  const list = document.getElementById('list-d');
+  if (!items.length) {
+    list.innerHTML = '<div class="empty"><div class="ico">Tayyor</div><h3>Hammasi taqsimlandi</h3><div>Taqsimlanmagan zayavka qolmadi</div></div>';
+    updateActionBar();
+    return;
+  }
+  const groups = groupedUndistributed(items);
+  list.innerHTML = groups.map((group) => {
+    const open = OPEN_GROUPS.has(group.key);
+    const selectedInGroup = group.items.filter((z) => SELECTED.has(z.id)).length;
+    const allSelected = group.items.length > 0 && selectedInGroup === group.items.length;
+    const summary = group.items.map((z) => esc(z.mahsulot)).join(', ');
+    const groupThumbs = group.items
+      .map((z) => (z.images && z.images.length) ? z.images[0] : (z.image_path || ''))
+      .filter(Boolean);
+    const thumbStrip = groupThumbs.length
+      ? `<div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap">${groupThumbs.map((u) => `<img src="${esc(u)}" onclick="event.stopPropagation();window.open('${esc(u)}','_blank')" title="Rasmni ochish" style="width:40px;height:40px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb;cursor:pointer">`).join('')}</div>`
+      : '';
+    const children = open ? group.items.map((z) => {
+      const sel = SELECTED.has(z.id);
+      const img0 = (z.images && z.images.length) ? z.images[0] : (z.image_path || '');
+      const thumb = img0
+        ? `<img src="${esc(img0)}" onclick="event.stopPropagation();window.open('${esc(img0)}','_blank')" title="Rasmni ochish" style="width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb;cursor:pointer;flex-shrink:0">`
+        : '';
+      return `
+        <div class="card ${sel?'selected':''}" data-id="${esc(z.id)}" style="margin:6px 0 0 34px;padding:8px 10px">
+          <div class="card-row">
+            <input type="checkbox" class="card-check" ${sel?'checked':''} onchange="toggleSel('${esc(z.id)}', this.checked)">
+            ${thumb}
+            <div class="card-main">
+              <div class="card-top">
+                <div class="prod">${esc(z.mahsulot)}</div>
+                <div class="date">${fmtNum(z.miqdor)} ${esc(z.olv)}</div>
+              </div>
+              ${z.izoh ? `<div class="izoh" style="font-size:12px">${esc(z.izoh)}</div>` : ''}
+              <div style="margin-top:6px;text-align:right"><button class="btn btn-no btn-sm" onclick="declineZ('${esc(z.id)}', this)">Yo'q</button></div>
+            </div>
+          </div>
+        </div>`;
+    }).join('') : '';
+    return `
+      <div class="card" style="border-color:${allSelected ? '#10b981' : '#e5e7eb'};padding:10px 12px">
+        <div class="card-row">
+          <input type="checkbox" class="card-check" ${allSelected?'checked':''} onchange="toggleGroupSel('${esc(group.key)}', this.checked)">
+          <div class="card-main">
+            <div class="card-top">
+              <div class="prod">${esc(group.leader.obyekt || group.leader.operator || '-')}</div>
+              <div class="date">${selectedInGroup}/${group.items.length}</div>
+            </div>
+            ${group.leader.schot_nomi ? `<div style="font-size:12px;color:#059669;margin-top:2px">💳 ${esc(group.leader.schot_nomi)}</div>` : ''}
+            <div class="izoh" style="font-size:13px;color:#374151">${summary}</div>
+            ${thumbStrip}
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+              <button class="btn btn-sm btn-blue" onclick="toggleGroupOpen('${esc(group.key)}')">${open ? 'Yopish' : 'Ochish'}</button>
+              <button class="btn btn-sm btn-ok" onclick="selectAllInside('${esc(group.key)}')">Hammasini tanlash</button>
+            </div>
+            ${children}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+  updateActionBar();
+};
+
+function toggleGroupOpen(key) {
+  if (OPEN_GROUPS.has(key)) OPEN_GROUPS.delete(key);
+  else OPEN_GROUPS.add(key);
+  renderDist();
+}
+
+function toggleGroupSel(key, on) {
+  const items = groupedUndistributed(UNDISTRIBUTED).find((g) => g.key === key)?.items || [];
+  items.forEach((item) => {
+    if (on) SELECTED.add(item.id);
+    else SELECTED.delete(item.id);
+  });
+  renderDist();
+}
+
+function selectAllInside(key) {
+  const items = groupedUndistributed(UNDISTRIBUTED).find((g) => g.key === key)?.items || [];
+  items.forEach((item) => SELECTED.add(item.id));
+  OPEN_GROUPS.add(key);
+  renderDist();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Abyom — Bajarilgan ishlar</title>
+<script src="/js/xlsx.full.min.js"></script>
+<script src="/js/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root { --pri:#8b5cf6; --green:#10b981; --bg:#f3f4f6; --card:#fff; --bd:#e5e7eb; --txt:#111827; --mut:#6b7280; }
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--txt); font-size: 15px; padding-bottom: 40px; }
+  .top { background: linear-gradient(135deg,#8b5cf6,#6366f1); color:#fff; padding: 16px; position: sticky; top:0; z-index:5; }
+  .top h1 { font-size: 18px; }
+  .top .sub { font-size: 12px; opacity:.85; margin-top:2px; }
+  .wrap { padding: 14px; max-width: 640px; margin: 0 auto; }
+  .card { background: var(--card); border:1px solid var(--bd); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .lbl { font-size: 12px; font-weight: 600; color: var(--mut); margin-bottom: 5px; }
+  select, input, textarea { width: 100%; padding: 11px; border: 1px solid var(--bd); border-radius: 9px; font-size: 15px; background:#fff; color:var(--txt); margin-bottom: 10px; }
+  textarea { min-height: 70px; resize: vertical; }
+  .btn { display:block; width:100%; padding: 13px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn-pri { background: var(--pri); color:#fff; }
+  .btn-green { background: var(--green); color:#fff; }
+  .btn-out { background:#fff; border:1px solid var(--bd); color:var(--txt); font-weight:600; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; }
+  .tab { flex:1; padding:10px; text-align:center; border-radius:9px; background:#fff; border:1px solid var(--bd); font-size:13px; font-weight:600; cursor:pointer; }
+  .tab.on { background: var(--pri); color:#fff; border-color: var(--pri); }
+  .mat { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--bd); font-size:13px; }
+  .mat:last-child { border:none; }
+  .line-row { display:grid; grid-template-columns: 1fr 1fr auto; gap:8px; margin-bottom:8px; align-items:center; }
+  .line-row select { margin:0; }
+  .chip { display:inline-block; padding:3px 9px; border-radius:7px; font-size:11px; font-weight:700; }
+  .muted { color:var(--mut); font-size:13px; }
+  .av { border:1px solid var(--bd); border-radius:10px; padding:12px; margin-bottom:10px; }
+  .row { display:flex; justify-content:space-between; align-items:center; }
+  .err { background:#fee2e2; color:#b91c1c; padding:10px; border-radius:8px; font-size:13px; margin-top:8px; display:none; }
+  .ok { background:#d1fae5; color:#065f46; padding:10px; border-radius:8px; font-size:13px; margin-top:8px; display:none; }
+  .spin { text-align:center; padding:30px; color:var(--mut); }
+
+  /* ── Dalolatnoma modal ── */
+  .doc-modal { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:100; overflow-y:auto; padding:16px; }
+  .doc-page { background:#fff; max-width:640px; margin:0 auto; border-radius:12px; padding:24px; }
+  .doc-actions { display:flex; gap:8px; margin-bottom:18px; }
+  .doc-info { border:1px solid var(--bd); border-radius:8px; overflow:hidden; margin-bottom:14px; }
+  .doc-row { display:flex; justify-content:space-between; align-items:center; padding:9px 12px; border-bottom:1px solid var(--bd); font-size:14px; }
+  .doc-row:last-child { border:none; }
+  .doc-lbl { color:var(--mut); font-size:13px; }
+  .doc-section { margin-bottom:16px; }
+  .doc-lbl2 { font-size:12px; font-weight:700; color:var(--mut); margin-bottom:8px; text-transform:uppercase; letter-spacing:.5px; }
+  .doc-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .doc-table th, .doc-table td { border:1px solid var(--bd); padding:7px 10px; text-align:left; }
+  .doc-table th { background:var(--bg); font-weight:700; font-size:12px; }
+  .doc-text { font-size:14px; line-height:1.5; background:var(--bg); padding:10px 12px; border-radius:8px; }
+  .doc-qr { text-align:center; padding:20px; background:#f8fafc; border:2px dashed #94a3b8; border-radius:10px; margin-top:20px; }
+  .doc-qr-dim { opacity:.35; filter:grayscale(1); }
+  .doc-qr-pending { margin-top:6px; font-size:13px; color:#ef4444; }
+  /* ── Format picker ── */
+  .fmt-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end;justify-content:center}
+  .fmt-ov.on{display:flex}
+  .fmt-sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 32px}
+  .fmt-ttl{font-size:14px;font-weight:700;color:var(--mut);margin-bottom:14px;text-align:center}
+  .fmt-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fmt-btn{padding:18px 12px;border:1.5px solid var(--bd);border-radius:14px;background:#fff;cursor:pointer;text-align:center;font-size:13px;font-weight:700;transition:all .15s}
+  .fmt-btn:active{transform:scale(.97)}
+  .fmt-btn .fi{font-size:32px;display:block;margin-bottom:6px}
+  .fmt-btn.xls{border-color:#16a34a;color:#15803d}
+  .fmt-btn.pdf{border-color:#dc2626;color:#b91c1c}
+  .fmt-cancel{width:100%;padding:13px;margin-top:10px;border:none;border-radius:12px;background:#f3f4f6;font-size:14px;font-weight:600;cursor:pointer;color:var(--mut)}
+
+  @media print {
+    @page { size: A4; margin: 15mm; }
+    body > *:not(.doc-modal) { display:none !important; }
+    .doc-modal { position:fixed !important; inset:0; background:#fff !important; padding:10mm; overflow:visible !important; z-index:9999; }
+    .doc-page { border-radius:0; padding:0; box-shadow:none; max-width:100%; }
+    .no-print, .doc-actions { display:none !important; }
+    .doc-qr-dim { opacity:.7; filter:none; }
+    .doc-table { page-break-inside:auto; }
+    .doc-table tr { page-break-inside:avoid; }
+    .doc-section { margin-bottom:10px; }
+    .doc-qr { margin-top:16px; border:1.5px dashed #94a3b8; }
+    .fmt-ov { display:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>📋 Abyom</h1>
+  <div class="sub" id="brig-name">Yuklanmoqda...</div>
+</div>
+<div class="wrap">
+  <div class="tabs">
+    <div class="tab on" id="tab-new" onclick="showTab('new')">➕ Yangi abyom</div>
+    <div class="tab" id="tab-list" onclick="showTab('list')">📜 Mening abyomlarim</div>
+  </div>
+
+  <!-- YANGI ABYOM -->
+  <div id="view-new">
+    <div class="card">
+      <div class="lbl">📍 Obyekt</div>
+      <select id="f-obyekt" onchange="onObyekt()"></select>
+    </div>
+
+    <div class="card">
+      <div class="lbl" style="font-size:14px;color:var(--txt);font-weight:700;margin-bottom:10px">🏗 Qaysi joylarda ish qilindi?</div>
+      <div id="lines"></div>
+      <button class="btn btn-out" style="margin-top:4px" onclick="addLine()">+ Blok / Qavat qo'shish</button>
+
+      <div class="lbl" style="margin-top:14px">📝 Qanday ishlar qilindi?</div>
+      <textarea id="f-izoh" placeholder="Masalan: gazoblok urildi, styajka qilindi..."></textarea>
+
+      <div class="lbl">📷 Rasm (ixtiyoriy)</div>
+      <label class="btn btn-out" style="margin-bottom:10px">
+        <span id="img-txt">Rasm tanlash...</span>
+        <input type="file" accept="image/*" capture="environment" style="display:none" onchange="onImg(this)">
+      </label>
+      <img id="img-prev" style="display:none;max-width:100%;border-radius:9px;margin-bottom:10px">
+
+      <div class="lbl">💰 Jami summa (material + ish haqi)</div>
+      <input id="f-summa" type="text" inputmode="numeric" placeholder="0" oninput="fmtNum(this)">
+
+      <div style="margin-bottom:4px">
+        <div class="lbl" style="margin-bottom:4px">📅 Materiallar sanasi (dan) — ixtiyoriy</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <input id="f-mat-from" type="date" style="width:auto;flex:1;margin-bottom:0" onchange="refreshMaterials()">
+          <button class="btn btn-out" style="padding:8px 12px;width:auto;font-size:13px" onclick="document.getElementById('f-mat-from').value='';refreshMaterials()">✕</button>
+        </div>
+      </div>
+      <div id="mat-box" style="margin-bottom:10px"></div>
+
+      <button class="btn btn-green" onclick="submitAbyom()">✅ TASDIQLASH va TOPSHIRISH</button>
+      <div class="err" id="new-err"></div>
+      <div class="ok" id="new-ok"></div>
+    </div>
+  </div>
+
+  <!-- MENING ABYOMLARIM -->
+  <div id="view-list" style="display:none">
+    <div id="list-box"><div class="spin">⏳ Yuklanmoqda...</div></div>
+  </div>
+</div>
+
+<script>
+const TOKEN = location.pathname.split('/').pop();
+let OBYEKTLAR = [], BLOCKS = [], IMG_B64 = '', ABYOMS = [], BRIGADE = {};
+
+async function api(path, data) {
+  const opts = { headers: {'Content-Type':'application/json'} };
+  if (data) { opts.method = 'POST'; opts.body = JSON.stringify({ token: TOKEN, ...data }); }
+  const sep = path.includes('?') ? '&' : '?';
+  try { const r = await fetch('/api/abyom' + path + sep + 'token=' + TOKEN, opts); return await r.json(); }
+  catch(e) { return { ok:false, error:e.message }; }
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtNum(el){ let v=el.value.replace(/\D/g,''); el.value = v ? Number(v).toLocaleString('uz-UZ') : ''; }
+function parseNum(s){ return Number(String(s||'').replace(/\D/g,''))||0; }
+function money(n){ return Math.round(Number(n)||0).toLocaleString('uz-UZ'); }
+
+function showTab(t){
+  document.getElementById('tab-new').classList.toggle('on', t==='new');
+  document.getElementById('tab-list').classList.toggle('on', t==='list');
+  document.getElementById('view-new').style.display = t==='new'?'':'none';
+  document.getElementById('view-list').style.display = t==='list'?'':'none';
+  if (t==='list') loadMine();
+}
+
+async function init(){
+  const me = await api('/me');
+  if (!me.ok) { document.getElementById('brig-name').textContent = me.error || 'Xato'; return; }
+  BRIGADE = me.brigada || {};
+  document.getElementById('brig-name').textContent = '👷 ' + BRIGADE.name;
+  OBYEKTLAR = me.obyektlar || [];
+  document.getElementById('f-obyekt').innerHTML = '<option value="">— Obyekt tanlang —</option>' +
+    OBYEKTLAR.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  addLine();
+}
+
+async function onObyekt(){
+  const obyekt = document.getElementById('f-obyekt').value;
+  BLOCKS = [];
+  document.getElementById('mat-box').innerHTML = '';
+  if (!obyekt) { refreshLineSelects(); return; }
+  const blk = await api('/blocks?obyekt='+encodeURIComponent(obyekt));
+  BLOCKS = blk.ok ? (blk.data||[]) : [];
+  refreshLineSelects();
+  refreshMaterials();
+}
+
+async function refreshMaterials(){
+  const obyekt = document.getElementById('f-obyekt').value;
+  const box = document.getElementById('mat-box');
+  if (!obyekt) { box.innerHTML = ''; return; }
+
+  // Tanlangan blok/qavatlar
+  const lines = [];
+  document.querySelectorAll('#lines .line-row').forEach(row => {
+    const blok = row.querySelector('.ln-blok').value;
+    const qavat = row.querySelector('.ln-qavat').value;
+    if (blok) lines.push({ blok, qavat });
+  });
+
+  const fromDate = document.getElementById('f-mat-from')?.value || '';
+
+  let url = '/materials?obyekt='+encodeURIComponent(obyekt);
+  if (lines.length) url += '&lines='+encodeURIComponent(JSON.stringify(lines));
+  if (fromDate) url += '&from='+encodeURIComponent(fromDate);
+
+  box.innerHTML = '<div class="muted" style="font-size:12px">⏳</div>';
+  const res = await api(url);
+  if (!res.ok || !res.data || !res.data.length) {
+    const hint = lines.length ? `${lines.map(l=>[l.blok,l.qavat].filter(Boolean).join('/')).join(', ')} da` : 'bu obyektda';
+    box.innerHTML = `<div class="muted" style="font-size:12px;padding:6px 0">📦 ${hint} material topilmadi (yoki avvalgi abyomda hisobga olingan)</div>`;
+    return;
+  }
+  const total = res.data.reduce((s,m) => s+(Number(m.summa)||0), 0);
+  const header = lines.length
+    ? `📦 ${lines.map(l=>[l.blok,l.qavat].filter(Boolean).join('/')).join(', ')} da olingan materiallar`
+    : `📦 Bu obyektda olingan materiallar`;
+  box.innerHTML = `<div style="border:1px solid var(--bd);border-radius:9px;overflow:hidden;margin-top:6px">
+    <div style="padding:8px 12px;font-size:12px;font-weight:700;color:var(--mut);background:var(--bg)">${header}</div>
+    ${res.data.map(m=>`<div class="mat" style="padding:7px 12px"><span>${esc(m.mahsulot)}<span class="muted"> ${m.miqdor} ${esc(m.olv)}${m.bloklar&&m.bloklar.length?' · '+m.bloklar.join(', '):''}</span></span><b>${money(m.summa)} so'm</b></div>`).join('')}
+    <div class="mat" style="padding:8px 12px;background:var(--bg);border-top:2px solid var(--bd)"><span style="font-weight:700">Jami</span><b>${money(total)} so'm</b></div>
+  </div>`;
+}
+
+function addLine(){
+  const div = document.createElement('div');
+  div.className = 'line-row';
+  div.innerHTML = `
+    <select class="ln-blok" onchange="onLineBlok(this)"></select>
+    <select class="ln-qavat" onchange="refreshMaterials()"></select>
+    <button class="btn btn-out" style="padding:8px 12px;width:auto" onclick="this.closest('.line-row').remove();refreshMaterials()">✕</button>`;
+  document.getElementById('lines').appendChild(div);
+  fillBlokSelect(div.querySelector('.ln-blok'));
+  onLineBlok(div.querySelector('.ln-blok'));
+}
+function fillBlokSelect(sel){
+  sel.innerHTML = '<option value="">— Blok —</option>' + BLOCKS.map(b=>`<option value="${esc(b.name)}">${esc(b.name)}</option>`).join('');
+}
+function onLineBlok(sel){
+  const row = sel.closest('.line-row');
+  const qsel = row.querySelector('.ln-qavat');
+  const blk = BLOCKS.find(b => b.name === sel.value);
+  const etajlar = blk ? (blk.etajlar||[]) : [];
+  qsel.innerHTML = '<option value="">— Qavat —</option>' + etajlar.map(e=>`<option value="${esc(e)}">${esc(e)}</option>`).join('');
+  refreshMaterials();
+}
+function refreshLineSelects(){
+  document.querySelectorAll('#lines .line-row').forEach(row => {
+    const bsel = row.querySelector('.ln-blok');
+    const cur = bsel.value;
+    fillBlokSelect(bsel);
+    bsel.value = cur;
+    onLineBlok(bsel);
+  });
+}
+
+function onImg(input){
+  const f = input.files && input.files[0]; if (!f) return;
+  document.getElementById('img-txt').textContent = f.name;
+  const r = new FileReader();
+  r.onload = e => { IMG_B64 = e.target.result; const p=document.getElementById('img-prev'); p.src=e.target.result; p.style.display='block'; };
+  r.readAsDataURL(f);
+}
+
+async function submitAbyom(){
+  const editId = document.getElementById('f-summa')?.dataset?.editId || '';
+  const obyekt = document.getElementById('f-obyekt').value;
+  const izoh = document.getElementById('f-izoh').value.trim();
+  const summa = parseNum(document.getElementById('f-summa').value);
+  const err = document.getElementById('new-err'); const ok = document.getElementById('new-ok');
+  err.style.display='none'; ok.style.display='none';
+  const show = (el,m)=>{ el.textContent=m; el.style.display='block'; };
+
+  const lines = [];
+  document.querySelectorAll('#lines .line-row').forEach(row => {
+    const blok = row.querySelector('.ln-blok').value;
+    const qavat = row.querySelector('.ln-qavat').value;
+    if (blok) lines.push({ blok, qavat });
+  });
+
+  if (!obyekt) return show(err,'Obyekt tanlang!');
+  if (!lines.length) return show(err,'Kamida bitta blok qo\'shing!');
+  if (!summa) return show(err,'Jami summani kiriting!');
+
+  const fromDate = document.getElementById('f-mat-from')?.value || '';
+  const body = { obyekt, lines, izoh, jami_summa: summa };
+  if (IMG_B64) body.image_base64 = IMG_B64;
+  if (fromDate) body.from_date = fromDate;
+
+  try {
+    if (editId) {
+      // Tahrirlash rejimi
+      const r = await fetch('/api/abyom/'+editId+'?token='+TOKEN, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token: TOKEN, ...body }) });
+      const res = await r.json();
+      if (!res.ok) return show(err, res.error || 'Xato!');
+      show(ok, '✅ Abyom yangilandi!');
+      delete document.getElementById('f-summa').dataset.editId;
+      const btn = document.querySelector('button[onclick="submitAbyom()"]');
+      if (btn) btn.textContent = '✅ TASDIQLASH va TOPSHIRISH';
+      IMG_B64=''; document.getElementById('img-prev').style.display='none';
+      document.getElementById('img-txt').textContent='Rasm tanlash...';
+      setTimeout(()=>{ showTab('list'); }, 1200);
+    } else {
+      // Yangi abyom
+      const res = await api('/', body);
+      if (!res.ok) return show(err, res.error || 'Xato!');
+      show(ok, '✅ Abyom topshirildi! Prorab tasdig\'idan keyin kuchga kiradi.');
+      document.getElementById('f-izoh').value=''; document.getElementById('f-summa').value='';
+      IMG_B64=''; document.getElementById('img-prev').style.display='none';
+      document.getElementById('img-txt').textContent='Rasm tanlash...';
+      document.getElementById('lines').innerHTML=''; addLine();
+    }
+  } catch(e) { show(err, e.message); }
+}
+
+function statusInfo(s){
+  return ({
+    pending:   { t:'⏳ Prorab tasdig\'i kutilmoqda', c:'#f59e0b', bg:'#fef3c7' },
+    jarayonda: { t:'💰 To\'lov jarayonida', c:'#6366f1', bg:'#e0e7ff' },
+    yopildi:   { t:'✅ Yopildi', c:'#10b981', bg:'#d1fae5' },
+    rejected:  { t:'❌ Rad etilgan', c:'#ef4444', bg:'#fee2e2' }
+  })[s] || { t:s, c:'#6b7280', bg:'#f3f4f6' };
+}
+
+async function loadMine(){
+  const box = document.getElementById('list-box');
+  box.innerHTML = '<div class="spin">⏳ Yuklanmoqda...</div>';
+  const res = await api('/mine');
+  if (!res.ok) { box.innerHTML = '<div class="card muted">'+(res.error||'Xato')+'</div>'; return; }
+  if (!res.data || !res.data.length) { box.innerHTML = '<div class="card muted">Hali abyom yo\'q</div>'; return; }
+  ABYOMS = res.data;
+  box.innerHTML = res.data.map(a => {
+    const si = statusInfo(a.status);
+    const lines = (Array.isArray(a.lines)?a.lines:[]).map(l => [l.blok,l.qavat].filter(Boolean).join('/')).join(', ');
+    const paid = Number(a.paid_summa)||0, jami = Number(a.jami_summa)||0, qoldi = jami - paid;
+    const showQr = a.status === 'jarayonda';
+    return `<div class="av">
+      <div class="row"><b>📍 ${esc(a.obyekt)}</b><span class="chip" style="background:${si.bg};color:${si.c}">${si.t}</span></div>
+      <div class="muted" style="margin:4px 0">🏗 ${esc(lines||'—')}</div>
+      ${a.izoh?`<div style="font-size:13px;margin:4px 0">📝 ${esc(a.izoh)}</div>`:''}
+      <div class="row" style="margin-top:6px"><span class="muted">Jami</span><b>${money(jami)} so'm</b></div>
+      ${paid>0?`<div class="row"><span class="muted">To'landi</span><span style="color:var(--green);font-weight:700">${money(paid)} so'm</span></div>
+      <div class="row"><span class="muted">Qoldi</span><span style="color:#ef4444;font-weight:700">${money(qoldi)} so'm</span></div>`:''}
+      ${a.reject_reason?`<div style="color:#b91c1c;font-size:12px;margin-top:4px">Sabab: ${esc(a.reject_reason)}</div>`:''}
+      ${showQr?`<div style="text-align:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)">
+        <img src="/api/qr?size=170&text=${encodeURIComponent(a.qr_token)}" style="width:170px;height:170px">
+        <div class="muted" style="margin-top:4px">Kassaga ko'rsating</div>
+      </div>`:''}
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-out" style="font-size:13px;padding:8px 14px;width:auto" onclick="showAbyomDoc('${a.id}')">📄 Dalolatnoma</button>
+        ${a.status==='pending'?`
+        <button class="btn btn-out" style="font-size:13px;padding:8px 14px;width:auto;color:#f59e0b;border-color:#f59e0b" onclick="editAbyom('${a.id}')">✏️ Tahrirlash</button>
+        <button class="btn btn-out" style="font-size:13px;padding:8px 14px;width:auto;color:#ef4444;border-color:#ef4444" onclick="deleteAbyom('${a.id}')">🗑 O'chirish</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function showAbyomDoc(id) {
+  id = String(id);
+  const a = ABYOMS.find(x => String(x.id) === id);
+  if (!a) return;
+  _fmtAbyom = a;
+
+  // Show loading modal first
+  const modal = document.createElement('div');
+  modal.className = 'doc-modal'; modal.id = 'doc-modal';
+  modal.addEventListener('click', e => { if (e.target === modal) closeDoc(); });
+  modal.innerHTML = '<div class="doc-page"><div class="spin">⏳ Yuklanmoqda...</div></div>';
+  const old = document.getElementById('doc-modal'); if (old) old.remove();
+  document.body.appendChild(modal);
+
+  // Fetch materials
+  const matRes = await api('/'+id+'/materials');
+  const materials = matRes.ok ? (matRes.data||[]) : [];
+  _fmtMats = materials;
+
+  const paid = Number(a.paid_summa)||0, jami = Number(a.jami_summa)||0, qoldi = jami - paid;
+  const si = statusInfo(a.status);
+  const hasQr = a.status === 'jarayonda';
+  const lines = Array.isArray(a.lines) ? a.lines : [];
+  const date = a.created_at ? new Date(a.created_at).toLocaleDateString('uz-UZ') : '—';
+  const phone = BRIGADE.phone || '';
+
+  const linesHtml = lines.length
+    ? `<table class="doc-table"><thead><tr><th>#</th><th>Blok</th><th>Qavat</th></tr></thead><tbody>
+        ${lines.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.blok||'—')}</td><td>${esc(l.qavat||'—')}</td></tr>`).join('')}
+       </tbody></table>`
+    : '<div class="muted">—</div>';
+
+  const matTotal = materials.reduce((s,m)=>s+(Number(m.summa)||0),0);
+  const matHtml = materials.length
+    ? `<table class="doc-table"><thead><tr><th>#</th><th>Mahsulot</th><th>Miqdor</th><th>Jami</th></tr></thead><tbody>
+        ${materials.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(m.mahsulot)}</td><td>${m.miqdor} ${esc(m.olv)}</td><td>${money(m.summa)} so'm</td></tr>`).join('')}
+       </tbody><tfoot><tr><td colspan="3" style="font-weight:700;text-align:right">Jami:</td><td style="font-weight:700">${money(matTotal)} so'm</td></tr></tfoot></table>`
+    : '<div class="muted" style="font-size:13px">Rasxot qilingan material topilmadi</div>';
+
+  const qrHtml = a.qr_token
+    ? `<div class="doc-qr${hasQr?'':' doc-qr-dim'}">
+        <img src="/api/qr?size=200&text=${encodeURIComponent(a.qr_token)}" style="width:180px;height:180px">
+        <div style="margin-top:8px;font-weight:700">${hasQr?'Kassaga ko\'rsating':si.t}</div>
+        ${!hasQr?`<div style="font-size:12px;color:var(--mut);margin-top:2px">QR prorab tasdiqlagandan keyin kuchga kiradi</div>`:''}
+      </div>`
+    : '';
+
+  modal.innerHTML = `<div class="doc-page">
+    <div class="doc-actions no-print">
+      <button class="btn btn-pri" style="width:auto;padding:9px 18px;font-size:13px" onclick="window.print()">🖨 Chop etish</button>
+      <button class="btn btn-green" style="width:auto;padding:9px 18px;font-size:13px" onclick="openAbyomFmt()">⬇ Yuklab olish</button>
+      <button class="btn btn-out" style="width:auto;padding:9px 18px;font-size:13px" onclick="closeDoc()">✕ Yopish</button>
+    </div>
+    <div style="text-align:center;margin-bottom:20px;border-bottom:2px solid var(--bd);padding-bottom:16px">
+      <div style="font-size:11px;color:var(--mut);margin-bottom:4px">№ ${esc(String(a.id))} &nbsp;·&nbsp; ${esc(date)}</div>
+      <h2 style="font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;line-height:1.3">Ish bajarilganlik dalolatnomasi</h2>
+    </div>
+    <div class="doc-section">
+      <div class="doc-info">
+        <div class="doc-row"><span class="doc-lbl">Brigador</span><span>${esc(a.brigada_name||'—')}</span></div>
+        ${phone?`<div class="doc-row"><span class="doc-lbl">Telefon</span><span>${esc(phone)}</span></div>`:''}
+        <div class="doc-row"><span class="doc-lbl">Obyekt</span><span>${esc(a.obyekt||'—')}</span></div>
+        <div class="doc-row"><span class="doc-lbl">Status</span><span class="chip" style="background:${si.bg};color:${si.c}">${si.t}</span></div>
+      </div>
+    </div>
+    <div class="doc-section">
+      <div class="doc-lbl2">🏗 Ish qilingan joylar</div>
+      ${linesHtml}
+    </div>
+    ${a.izoh?`<div class="doc-section">
+      <div class="doc-lbl2">📝 Qilingan ishlar</div>
+      <div class="doc-text">${esc(a.izoh)}</div>
+    </div>`:''}
+    ${a.image_url?`<div class="doc-section no-print">
+      <div class="doc-lbl2">📷 Rasm</div>
+      <img src="${esc(a.image_url)}" style="max-width:100%;border-radius:9px;margin-top:6px">
+    </div>`:''}
+    <div class="doc-section">
+      <div class="doc-lbl2">💰 Hisob-kitob</div>
+      <div class="doc-info">
+        <div class="doc-row"><span class="doc-lbl">Jami summa</span><b style="font-size:15px">${money(jami)} so'm</b></div>
+        ${paid>0?`<div class="doc-row"><span class="doc-lbl">To'landi</span><span style="color:var(--green);font-weight:700">${money(paid)} so'm</span></div>
+        <div class="doc-row"><span class="doc-lbl">Qoldi</span><span style="color:#ef4444;font-weight:700">${money(qoldi)} so'm</span></div>`:''}
+      </div>
+    </div>
+    ${a.reject_reason?`<div style="background:#fee2e2;color:#b91c1c;padding:10px;border-radius:8px;font-size:13px;margin-bottom:14px">❌ Rad sababi: ${esc(a.reject_reason)}</div>`:''}
+    <div class="doc-section">
+      <div class="doc-lbl2">📦 Rasxot qilingan materiallar</div>
+      ${matHtml}
+    </div>
+    ${qrHtml}
+  </div>`;
+}
+
+function closeDoc() {
+  const m = document.getElementById('doc-modal');
+  if (m) m.remove();
+}
+
+async function editAbyom(id) {
+  id = String(id);
+  const a = ABYOMS.find(x => String(x.id) === id);
+  if (!a) return;
+  // Formani to'ldirish
+  showTab('new');
+  const obyektEl = document.getElementById('f-obyekt');
+  if (obyektEl) { obyektEl.value = a.obyekt || ''; await onObyekt(); }
+  document.getElementById('f-izoh').value = a.izoh || '';
+  const s = Number(a.jami_summa)||0;
+  document.getElementById('f-summa').value = s ? s.toLocaleString('uz-UZ') : '';
+  // Blok/qavat qatorlarini qo'shish
+  document.getElementById('lines').innerHTML = '';
+  const lines = Array.isArray(a.lines) ? a.lines : [];
+  if (lines.length) {
+    for (const l of lines) {
+      addLine();
+      const rows = document.querySelectorAll('#lines .line-row');
+      const row = rows[rows.length-1];
+      const bsel = row.querySelector('.ln-blok');
+      bsel.value = l.blok || '';
+      onLineBlok(bsel);
+      row.querySelector('.ln-qavat').value = l.qavat || '';
+    }
+  } else { addLine(); }
+  // Tahrirlash ID ni saqlash
+  document.getElementById('f-summa').dataset.editId = id;
+  // Submit tugmasini yangilash
+  const btn = document.querySelector('button[onclick="submitAbyom()"]');
+  if (btn) btn.textContent = '💾 Saqlash (tahrirlash)';
+}
+
+async function deleteAbyom(id) {
+  if (!confirm('Abyomni o\'chirmoqchimisiz? Bu amalni bekor qilib bo\'lmaydi.')) return;
+  const res = await fetch('/api/abyom/'+id+'?token='+TOKEN, { method:'DELETE' });
+  const data = await res.json();
+  if (!data.ok) { alert(data.error || 'Xato!'); return; }
+  await loadMine();
+}
+
+init();
+
+/* ─── FORMAT PICKER (abyom dalolatnoma) ─── */
+let _fmtAbyom = null, _fmtMats = [];
+
+function openAbyomFmt() {
+  document.getElementById('abyom-fmt-ov').classList.add('on');
+}
+
+function closeAbyomFmt() {
+  document.getElementById('abyom-fmt-ov').classList.remove('on');
+}
+
+function doAbyomDownload(fmt) {
+  closeAbyomFmt();
+  abyomPdf();
+}
+
+/* (abyomXls olib tashlandi — faqat PDF) */
+
+async function _sharePdf(filename, doc) {
+  const bytes = doc.output('arraybuffer');
+  const blob = new Blob([bytes], { type: 'application/pdf' });
+  const file = new File([blob], filename, { type: 'application/pdf' });
+  if (navigator.share && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: filename }); return; }
+    catch(e) { if (e.name === 'AbortError') return; }
+  }
+  doc.save(filename);
+}
+
+async function abyomPdf(doShare = false) {
+  if (!_fmtAbyom) { alert("Ma'lumot yo'q"); return; }
+  if (typeof window.jspdf === 'undefined') { alert('jsPDF yuklanmadi'); return; }
+  const { jsPDF } = window.jspdf;
+  await _buildAndSavePdf(_fmtAbyom, _fmtMats, jsPDF, doShare);
+}
+
+async function _buildAndSavePdf(a, mats, jsPDF, doShare = false) {
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = doc.internal.pageSize.getWidth();
+  const lpad = 15, rpad = W - 15, lh = 7;
+  const money = n => Math.round(Number(n) || 0).toLocaleString('uz-UZ');
+  const fmtDate = s => { try { return new Date(s).toLocaleDateString('uz-UZ'); } catch { return String(s || '').slice(0, 10); } };
+  const ST = { pending: "Kutilmoqda", jarayonda: "To'lovda", yopildi: "Yopildi", rejected: "Rad" };
+  const jami = Number(a.jami_summa) || 0, paid = Number(a.paid_summa) || 0, qoldi = jami - paid;
+  const lines = (Array.isArray(a.lines) ? a.lines : []).map(l => [l.blok, l.qavat].filter(Boolean).join('/')).join(', ') || '—';
+  let y = 18;
+
+  // ── Sarlavha ──
+  doc.setFontSize(13); doc.setFont(undefined, 'bold');
+  doc.text('ISH BAJARILGANLIK DALOLATNOMASI', W / 2, y, { align: 'center' });
+  y += 5; doc.setFontSize(9); doc.setFont(undefined, 'normal');
+  doc.text('№ ' + String(a.id).slice(-8) + '   ·   ' + fmtDate(a.created_at), W / 2, y, { align: 'center' });
+  y += 6; doc.setDrawColor(200); doc.line(lpad, y, rpad, y); y += 5;
+
+  // ── Info ──
+  const info = [
+    ['Brigada:', a.brigada_name || '—'],
+    ['Obyekt:', a.obyekt || '—'],
+    ['Joylar:', lines],
+    ['Holat:', ST[a.status] || a.status],
+  ];
+  if (a.izoh) info.push(['Qilingan ishlar:', a.izoh]);
+  if (a.reject_reason) info.push(['Rad sababi:', a.reject_reason]);
+  doc.setFontSize(10);
+  for (const [lbl, val] of info) {
+    doc.setFont(undefined, 'bold'); doc.text(lbl, lpad, y);
+    doc.setFont(undefined, 'normal');
+    const wrapped = doc.splitTextToSize(String(val), rpad - lpad - 38);
+    doc.text(wrapped, lpad + 38, y);
+    y += Math.max(lh, wrapped.length * lh);
+  }
+  y += 3;
+
+  // ── Materiallar jadvali ──
+  if (mats.length) {
+    doc.setFont(undefined, 'bold'); doc.setFontSize(10);
+    doc.text('MATERIALLAR:', lpad, y); y += 5;
+    const cw = [8, 82, 22, 18, 30]; // ustun kengliklar mm
+    const heads = ['#', 'Mahsulot', "O'lchov", 'Miqdor', 'Summa'];
+    // header
+    doc.setFillColor(240, 240, 240); doc.rect(lpad, y - 4, rpad - lpad, 6, 'F');
+    doc.setFontSize(8); doc.setFont(undefined, 'bold');
+    let cx = lpad;
+    for (let i = 0; i < heads.length; i++) { doc.text(heads[i], cx + 1, y); cx += cw[i]; }
+    y += 2; doc.setDrawColor(180); doc.line(lpad, y, rpad, y); y += 3;
+
+    doc.setFont(undefined, 'normal'); let matTotal = 0;
+    for (let i = 0; i < mats.length; i++) {
+      const m = mats[i]; const sum = Number(m.summa) || 0; matTotal += sum;
+      const row = [String(i + 1), m.mahsulot || '', m.olv || '', String(Number(m.miqdor) || 0), money(sum)];
+      cx = lpad;
+      for (let j = 0; j < row.length; j++) {
+        const t = doc.splitTextToSize(row[j], cw[j] - 2);
+        doc.text(t, cx + 1, y); cx += cw[j];
+      }
+      y += lh;
+      if (y > 272) { doc.addPage(); y = 18; }
+    }
+    doc.line(lpad, y, rpad, y); y += 4;
+    doc.setFont(undefined, 'bold'); doc.setFontSize(10);
+    doc.text("Jami materiallar:", lpad, y);
+    doc.text(money(matTotal) + " so'm", rpad, y, { align: 'right' }); y += 8;
+  }
+
+  // ── Hisob-kitob ──
+  doc.setDrawColor(180); doc.line(lpad, y, rpad, y); y += 5;
+  doc.setFont(undefined, 'bold'); doc.setFontSize(11); doc.text('HISOB-KITOB:', lpad, y); y += 6;
+  doc.setFontSize(10);
+  const calc = [
+    ['Jami summa:', money(jami) + " so'm"],
+    ["To'landi:", money(paid) + " so'm"],
+    ['Qoldi:', money(qoldi) + " so'm"],
+  ];
+  for (const [l, v] of calc) {
+    doc.setFont(undefined, 'bold'); doc.text(l, lpad, y);
+    doc.setFont(undefined, 'normal'); doc.text(v, rpad, y, { align: 'right' }); y += lh;
+  }
+
+  // ── Rasm ──
+  if (a.image_url) {
+    try {
+      if (y > 230) { doc.addPage(); y = 18; }
+      y += 4; doc.setFont(undefined, 'bold'); doc.setFontSize(10); doc.text('RASM:', lpad, y); y += 4;
+      const r = await fetch(a.image_url);
+      const blob = await r.blob();
+      const b64 = await new Promise((res, rej) => { const rd = new FileReader(); rd.onload = e => res(e.target.result); rd.onerror = rej; rd.readAsDataURL(blob); });
+      const props = doc.getImageProperties(b64);
+      const maxW = rpad - lpad, imgW = Math.min(maxW, 110);
+      const imgH = imgW / (props.width / props.height);
+      if (y + imgH > 280) { doc.addPage(); y = 18; }
+      doc.addImage(b64, props.fileType || 'JPEG', lpad, y, imgW, imgH);
+    } catch (e) { /* rasm yuklanmadi */ }
+  }
+
+  const fname = 'Dalolatnoma_' + String(a.id).slice(-6) + '_' + new Date().toISOString().slice(0, 10) + '.pdf';
+  if (doShare) { await _sharePdf(fname, doc); } else { doc.save(fname); }
+}
+</script>
+
+<!-- Format picker modal -->
+<div class="fmt-ov" id="abyom-fmt-ov" onclick="if(event.target===this)closeAbyomFmt()">
+  <div class="fmt-sheet">
+    <div class="fmt-ttl">Yuklab olish formatini tanlang</div>
+    <div class="fmt-btns" style="grid-template-columns:1fr 1fr">
+      <button class="fmt-btn pdf" onclick="doAbyomDownload('pdf')"><span class="fi">📄</span>PDF Saqlash</button>
+      <button class="fmt-btn" style="border-color:#6366f1;color:#6366f1" onclick="closeAbyomFmt();abyomPdf(true)"><span class="fi">📤</span>Ulashish</button>
+    </div>
+    <button class="fmt-cancel" onclick="closeAbyomFmt()">Bekor qilish</button>
+  </div>
+</div>
+</body>
+</html>
